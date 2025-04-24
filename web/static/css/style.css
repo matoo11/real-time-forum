@@ -1,0 +1,340 @@
+/* Modern Dark Mode CSS for Sign Up and Sign In Pages */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+}
+
+body {
+    background-color: #0f172a;
+    color: #f8fafc;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    line-height: 1.6;
+    overflow-x: hidden;
+    position: relative;
+    padding: 30px 15px;
+}
+
+/* Background elements */
+.background {
+    position: fixed;
+    width: 100%;
+    height: 100%;
+    top: 0;
+    left: 0;
+    overflow: hidden;
+    z-index: -1;
+}
+
+.shape {
+    position: absolute;
+    background: linear-gradient(45deg, #6366f1, #3b82f6);
+    border-radius: 50%;
+    filter: blur(60px);
+    opacity: 0.15;
+}
+
+.shape:nth-child(1) {
+    height: 500px;
+    width: 500px;
+    top: -250px;
+    right: -100px;
+    animation: float 15s ease-in-out infinite;
+}
+
+.shape:nth-child(2) {
+    height: 400px;
+    width: 400px;
+    bottom: -200px;
+    left: -100px;
+    animation: float 18s ease-in-out infinite reverse;
+}
+
+@keyframes float {
+    0% {
+        transform: translateY(0) rotate(0deg);
+    }
+
+    50% {
+        transform: translateY(-40px) rotate(10deg);
+    }
+
+    100% {
+        transform: translateY(0) rotate(0deg);
+    }
+}
+
+/* Form elements - for both signin and signup */
+form {
+    background-color: #1e293b;
+    border-radius: 12px;
+    padding: 40px;
+    box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.2), 0 10px 10px -5px rgba(0, 0, 0, 0.1);
+    width: 90%;
+    max-width: 450px;
+    border: 1px solid rgba(255, 255, 255, 0.05);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    margin: 30px 0;
+}
+
+.text-muted {
+    color: #888888;
+    font-size: 0.755rem;
+    margin: 0px;
+    text-decoration: none;
+}
+
+/* Taller form for signup */
+.signup-form {
+    max-width: 500px;
+    max-height: 90vh;
+    overflow-y: auto;
+    padding-right: 30px;
+    /* Extra space for scrollbar */
+}
+
+/* Custom scrollbar for signup form */
+.signup-form::-webkit-scrollbar {
+    width: 8px;
+}
+
+.signup-form::-webkit-scrollbar-track {
+    background: #334155;
+    border-radius: 10px;
+}
+
+.signup-form::-webkit-scrollbar-thumb {
+    background: #4f46e5;
+    border-radius: 10px;
+}
+
+.signup-form::-webkit-scrollbar-thumb:hover {
+    background: #6366f1;
+}
+
+h3 {
+    color: #f8fafc;
+    font-size: 28px;
+    font-weight: 700;
+    margin-bottom: 24px;
+    text-align: center;
+    letter-spacing: -0.025em;
+}
+
+/* Feedback messages */
+.feedback {
+    margin-bottom: 20px;
+}
+
+.feedback.error {
+    padding: 12px;
+    background-color: rgba(239, 68, 68, 0.1);
+    border-left: 4px solid #ef4444;
+    color: #fca5a5;
+    border-radius: 6px;
+    font-size: 14px;
+}
+
+.feedback.success {
+    padding: 12px;
+    background-color: rgba(34, 197, 94, 0.1);
+    border-left: 4px solid #22c55e;
+    color: #86efac;
+    border-radius: 6px;
+    font-size: 14px;
+}
+
+/* Form groups and input styling */
+.form-group {
+    margin-bottom: 20px;
+}
+
+label {
+    display: block;
+    color: #94a3b8;
+    margin-bottom: 8px;
+    font-size: 15px;
+    font-weight: 500;
+}
+
+input {
+    width: 100%;
+    padding: 14px 16px;
+    margin-bottom: 20px;
+    border: 1px solid #334155;
+    background-color: #0f172a;
+    border-radius: 8px;
+    color: #f8fafc;
+    font-size: 16px;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+input:focus {
+    outline: none;
+    border-color: #6366f1;
+    box-shadow: 0 0 0 2px rgba(99, 102, 241, 0.2);
+}
+
+input::placeholder {
+    color: #64748b;
+}
+
+/* Special styling for date input */
+input[type="date"] {
+    appearance: none;
+    -webkit-appearance: none;
+    padding: 14px 16px;
+    color: #f8fafc;
+    cursor: pointer;
+}
+
+input[type="date"]::-webkit-calendar-picker-indicator {
+    filter: invert(0.8);
+    cursor: pointer;
+}
+
+/* Remove default margin-bottom from input in form-group */
+.form-group input {
+    margin-bottom: 0;
+}
+
+/* Button container and button styling */
+.button-container {
+    margin-top: 30px;
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+.btn {
+    display: block;
+    width: 100%;
+    padding: 14px 20px;
+    text-decoration: none;
+    border-radius: 10px;
+    font-weight: 600;
+    font-size: 16px;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    cursor: pointer;
+    text-align: center;
+    border: none;
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+    margin-bottom: 20px;
+}
+
+.btn:after {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(255, 255, 255, 0.1);
+    transform: translateX(-100%);
+    transition: transform 0.6s ease;
+}
+
+.btn:hover:after {
+    transform: translateX(0);
+}
+
+/* Button variations */
+.btn-login,
+.btn-signup {
+    background-color: #6366f1;
+    color: #ffffff;
+}
+
+.btn-signupe {
+    margin-bottom: 2px;
+}
+
+.btn-login:hover,
+.btn-signup:hover {
+    background-color: #4f46e5;
+    transform: translateY(-2px);
+    box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+}
+
+/* Secondary button styling */
+.form-group .btn-signup {
+    background-color: #334155;
+    color: #f8fafc;
+}
+
+.form-group .btn-signup:hover {
+    background-color: #475569;
+}
+
+.anchor-container {
+    width: 100%;
+}
+
+.anchor-container .btn {
+    background-color: #334155;
+    color: #f8fafc;
+}
+
+.anchor-container .btn:hover {
+    background-color: #475569;
+}
+
+/* Welcome page styling */
+.welcomePage {
+    background-color: #1e293b;
+    border-radius: 12px;
+    padding: 40px;
+    box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.2), 0 10px 10px -5px rgba(0, 0, 0, 0.1);
+    text-align: center;
+    max-width: 450px;
+    width: 90%;
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.welcomePage h2 {
+    color: #f8fafc;
+    font-size: 28px;
+    font-weight: 700;
+    margin-bottom: 16px;
+    letter-spacing: -0.025em;
+}
+
+.welcomePage p {
+    color: #94a3b8;
+    margin-bottom: 32px;
+    font-size: 16px;
+}
+
+/* Responsive design */
+@media (max-width: 480px) {
+
+    form,
+    .welcomePage {
+        padding: 30px 20px;
+    }
+
+    h3,
+    .welcomePage h2 {
+        font-size: 24px;
+    }
+
+    input {
+        padding: 12px 14px;
+    }
+
+    .btn {
+        padding: 12px 16px;
+    }
+
+    .signup-form {
+        padding-right: 20px;
+    }
+}

@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+
+    <title>Forum Sign Up</title>
+ 
+    <link rel="preconnect" href="https://fonts.gstatic.com">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;500;600&display=swap" rel="stylesheet">
+    <link href="../static/css/style.css" rel="stylesheet">
+    
+</head>
+
+<body>
+    <!-- Background Shapes Section -->
+    <div class="background">
+        <div class="shape"></div>
+        <div class="shape"></div>
+    </div>
+
+    <!-- =================== -->
+    <!-- Signup Form Section -->
+    <!-- =================== -->
+    <form action="/signup" method="post" class="signup-form">
+        <h3>Sign up</h3>
+
+        <!-- ---------------- -->
+        <!-- Feedback Section -->
+        <!-- ---------------- -->
+        <div class="feedback">
+            {{if .Feedback}}
+              {{if eq .FeedbackType "success"}}
+                <div class="feedback success">{{.Feedback}}</div>
+              {{else}}
+                <div class="feedback error">{{.Feedback}}</div>
+              {{end}}
+            {{end}}
+          </div>
+
+        <!-- ---------------- -->
+        <!-- Feedback Section -->
+        <!-- ---------------- -->
+        <div class="form-group">
+            <label for="username">Username</label>
+            <input type="text" placeholder="Enter your username" id="username" name="username" required>
+        </div>
+
+        <div class="form-group">
+            <label for="email">Email</label>
+            <input type="text" placeholder="Enter your Email" id="email" name="email" required>
+        </div>
+
+        <div class="form-group">
+            <label for="firstName">First Name</label>
+            <input type="text" placeholder="Enter your First Name" id="firstName" name="firstName" required>
+        </div>
+
+        <div class="form-group">
+            <label for="lastName">Last Name</label>
+            <input type="text" placeholder="Enter your Last Name" id="lastName" name="lastName" required>
+        </div>
+
+        <div class="form-group">
+            <label for="password">Password</label>
+            <input type="password" placeholder="Password" id="password" name="password" required>
+        </div>
+
+        <div class="form-group">
+            <label for="confirmPassword">Confirm Password</label>
+            <input type="password" placeholder="Confirm Password" id="confirmPassword" name="confirmPassword" required>
+        </div>
+
+        <div class="form-group">
+            <label for="birthday">Birthday</label>
+            <input type="date" id="dateOfBirth" name="dateOfBirth" required>
+        </div>
+
+        <!-- Submit Button Section -->
+        <button type="submit" value="Submit" class="btn btn-signup">Sign up</button>
+
+        <div class="form-group">
+            <label for="birthday">Already have an account?</label>
+            <a href="/signin" class="btn btn-signup">Login</a>
+        </div>
+    </form>
+</body>
+</html>
