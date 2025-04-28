@@ -14,6 +14,7 @@ var templates = map[string]string{
 	"signin": "./web/templates/signin.html",
 	"signup": "./web/templates/signup.html",
 	"home":   "./web/templates/home.html",
+	"test": "./web/templates/main.html",
 }
 
 func MainHandler(w http.ResponseWriter, r *http.Request) {
@@ -47,6 +48,8 @@ func MainHandler(w http.ResponseWriter, r *http.Request) {
 		CommentLikeHandler(w, r)
 	case "/comment_dislike":
 		CommentDislikeHandler(w, r)
+	case "/test":
+		RenderTemplate(w, "./web/templates/main.html",nil )
 	default:
 		ErrorPage(w, http.StatusNotFound)
 	}
