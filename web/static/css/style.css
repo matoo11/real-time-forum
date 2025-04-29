@@ -19,6 +19,18 @@ body {
     padding: 30px 15px;
 }
 
+#content {
+    color: #f8fafc;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    line-height: 1.6;
+    overflow-x: hidden;
+    position: relative;
+    padding: 30px 15px;
+}
+
 /* Background elements */
 .background {
     position: fixed;
