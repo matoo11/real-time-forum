@@ -14,7 +14,7 @@ var templates = map[string]string{
 	"signin": "./web/templates/signin.html",
 	"signup": "./web/templates/signup.html",
 	"home":   "./web/templates/home.html",
-	"test": "./web/templates/main.html",
+	"test":   "./web/templates/main.html",
 }
 
 func MainHandler(w http.ResponseWriter, r *http.Request) {
@@ -24,32 +24,33 @@ func MainHandler(w http.ResponseWriter, r *http.Request) {
 	}
 	switch r.URL.Path {
 	case "/":
+		RenderTemplate(w, "./web/templates/main.html", nil)
 		// RenderTemplate(w, templates["index"], struct {
 		// 	Username string
 		// }{
 		// 	Username: LoggedInUsername,
 		// })
-		http.Redirect(w, r, "/signin", http.StatusFound)
-	case "/signin":
-		SigninHandler(w, r)
-	case "/signup":
-		SignupHandler(w, r)
-	case "/signout":
-		SignoutHandler(w, r)
-	case "/home":
-		HomeHandler(w, r)
-	case "/create_comment":
-		CreateCommentHandler(w, r)
-	case "/post_like":
-		PostLikeHandler(w, r)
-	case "/post_dislike":
-		PostDislikeHandler(w, r)
-	case "/comment_like":
-		CommentLikeHandler(w, r)
-	case "/comment_dislike":
-		CommentDislikeHandler(w, r)
+		// http.Redirect(w, r, "/signin", http.StatusFound)
+	// case "/signin":
+	// 	SigninHandler(w, r)
+	// case "/signup":
+	// 	SignupHandler(w, r)
+	// case "/signout":
+	// 	SignoutHandler(w, r)
+	// case "/home":
+	// 	HomeHandler(w, r)
+	// case "/create_comment":
+	// 	CreateCommentHandler(w, r)
+	// case "/post_like":
+	// 	PostLikeHandler(w, r)
+	// case "/post_dislike":
+	// 	PostDislikeHandler(w, r)
+	// case "/comment_like":
+	// 	CommentLikeHandler(w, r)
+	// case "/comment_dislike":
+	// 	CommentDislikeHandler(w, r)
 	case "/test":
-		RenderTemplate(w, "./web/templates/main.html",nil )
+		jsHandler(w, r)
 	default:
 		ErrorPage(w, http.StatusNotFound)
 	}

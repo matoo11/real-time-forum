@@ -1,20 +1,216 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>test</title>
-    
+    <title>Home</title>
+    <link href="https://maxcdn.bootstrapcdn.com/font-awesome/4.3.0/css/font-awesome.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="../static/css/home.css">
 </head>
-<body>
-    <div class="background">
-        <div class="shape"></div>
-        <div class="shape"></div>
-    </div>
-    <div id="content"></div>
-    <button id="testB">login</button>
-    <button id="testB2">register</button>
 
-    <script type="module" src="../static/js/render.js"></script>
+<body>
+
+    <div id="content">
+        <div class="background">
+            <div class="shape"></div>
+            <div class="shape"></div>
+        </div>
+        <header class="header">
+            {{if .Username}}
+            <div class="header-left">
+                <h2> {{.Username}}</h2>
+            </div>
+            <div class="header-center">Real Time Forum</div>
+            <div class="header-right"></div>
+            {{else}}
+            <div class="header-left">
+                <h2></h2>
+            </div>
+            <div class="header-center">Real Time Forum</div>
+            <div class="header-right"></div>
+            {{end}}
+        </header>
+
+        <div class="sidebar">
+            {{if .Username}}
+            <div class="sidebar-logo">
+            </div>
+            <div class="sidebar-links">
+                <a href="/home" class="sidebar-link">Home</a>
+                <a href="/home?category=General" class="sidebar-link">General</a>
+                <a href="/home?category=Gaming" class="sidebar-link">Gaming</a>
+                <a href="/home?category=Sport" class="sidebar-link">Sport</a>
+                <a href="/home?myposts=True" class="sidebar-link">My Posts</a>
+                <a href="/home?mylikedposts=True" class="sidebar-link">Posts I Liked</a>
+            </div>
+            <div class="sidebar-options">
+                <a href="/signout" class="sidebar-link signout">Sign Out</a>
+            </div>
+            {{else}}
+            <div class="sidebar-links">
+                <a href="/home" class="sidebar-link">Home</a>
+            </div>
+            <div class="sidebar-options">
+                <a href="/signin" class="sidebar-link signout" style="color: #40ff53;">Sign In</a>
+            </div>
+            {{end}}
+        </div>
+
+        <div class="main-content">
+
+            <div class="posts-list">
+                {{if .Username}}
+                <form action="/home" method="post" class="post-form">
+                    <textarea id="postt" name="post" placeholder="Enter a message" required
+                        class="post-input"></textarea>
+                    <div class="category-container">
+                        <div class="category-label">Choose your categories:</div>
+                        <div class="checkbox-container">
+                            <input type="checkbox" id="general" name="category" value="General">
+                            <label for="general">General</label>
+
+                            <input type="checkbox" id="sport" name="category" value="Sport">
+                            <label for="sport">Sport</label>
+
+                            <input type="checkbox" id="gaming" name="category" value="Gaming">
+                            <label for="gaming">Gaming</label>
+                        </div>
+                    </div>
+                    <button type="submit" class="post-submit">Post</button>
+                </form>
+                {{end}}
+                {{range .DisplayedPosts}}
+                <div class="post-content">
+                    <div class="post-container">
+                        <img src="../static/images/no-profile-picture-icon.webp" alt="user"
+                            class="profile-photo-md pull-left">
+                        <div class="post-detail">
+                            <div class="user-info">
+                                <h3><b>{{.PosterUsername}}</b></h3>
+                                <p class="text-muted">Posted on {{.PostTime.Format "January 2, 2006 at 3:04pm"}}</p>
+                            </div>
+                            <div class="post-text">
+                                <p>{{.PostText}}</p>
+                            </div>
+
+                            <div class="category-tags">
+                                {{range $index, $category := .Categories}}
+                                {{if $index}} {{end}}
+                                <span class="category-tag">{{.}}</span>
+                                {{end}}
+                            </div>
+
+                            <div class="reaction">
+                                <form action="/post_like" method="POST" class="reaction-form">
+                                    <input type="hidden" name="postID" value="{{.PostID}}">
+                                    {{if .IsLiked}}
+                                    <button type="submit" class="btn text-green">
+                                        <i class="fa fa-thumbs-up"></i> {{.NumberOfLikes}}
+                                    </button>
+                                    {{else}}
+                                    <button type="submit" class="btn text-gray">
+                                        <i class="fa fa-thumbs-up"></i> {{.NumberOfLikes}}
+                                    </button>
+                                    {{end}}
+                                </form>
+                                <form action="/post_dislike" method="POST" class="reaction-form">
+                                    <input type="hidden" name="postID" value="{{.PostID}}">
+                                    {{if .IsDisLiked}}
+                                    <button type="submit" class="btn text-red">
+                                        <i class="fa fa-thumbs-down"></i> {{.NumberOfDislikes}}
+                                    </button>
+                                    {{else}}
+                                    <button type="submit" class="btn text-gray">
+                                        <i class="fa fa-thumbs-down"></i> {{.NumberOfDislikes}}
+                                    </button>
+                                    {{end}}
+                                </form>
+                            </div>
+
+                            <div class="line-divider"></div>
+
+                            {{range .Comments}}
+                            <div class="post-comment">
+                                <img src="../static/images/no-profile-picture-icon.webp" alt=""
+                                    class="profile-photo-sm">
+                                <p><b>{{.CommenterUsername}}: </b> {{.CommentText}} <br>
+                                    <span class="text-muted">{{.CommentTime.Format "January 2, 2006 at 3:04pm"}}</span>
+                                </p>
+
+                                <div class="comment-reaction">
+                                    <form action="/comment_like" method="POST" class="reaction-form">
+                                        <input type="hidden" name="postID" value="{{.PostID}}">
+                                        <input type="hidden" name="commentID" value="{{.CommentID}}">
+                                        {{if .IsLiked}}
+                                        <button type="submit" class="btn text-green">
+                                            <i class="fa fa-thumbs-up"></i> {{.NumberOfLikes}}
+                                        </button>
+                                        {{else}}
+                                        <button type="submit" class="btn text-gray">
+                                            <i class="fa fa-thumbs-up"></i> {{.NumberOfLikes}}
+                                        </button>
+                                        {{end}}
+                                    </form>
+
+                                    <form action="/comment_dislike" method="POST" class="reaction-form">
+                                        <input type="hidden" name="postID" value="{{.PostID}}">
+                                        <input type="hidden" name="commentID" value="{{.CommentID}}">
+                                        {{if .IsDisLiked}}
+                                        <button type="submit" class="btn text-red">
+                                            <i class="fa fa-thumbs-down"></i> {{.NumberOfDislikes}}
+                                        </button>
+                                        {{else}}
+                                        <button type="submit" class="btn text-gray">
+                                            <i class="fa fa-thumbs-down"></i> {{.NumberOfDislikes}}
+                                        </button>
+                                        {{end}}
+                                    </form>
+                                </div>
+                            </div>
+                            {{end}}
+
+                            <div class="post-comment">
+                                <form action="/create_comment" method="POST">
+                                    <img src="../static/images/no-profile-picture-icon.webp" alt=""
+                                        class="profile-photo-sm">
+                                    <input type="text" class="form-control" name="commentText"
+                                        placeholder="Post a comment" required>
+                                    <input type="hidden" name="postID" value="{{.PostID}}">
+                                    <button type="submit" class="custom-btn custom-btn-primary">Comment</button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {{end}}
+            </div>
+        </div>
+    </div>
+
+    <div id="signin">
+        <form action="/signin" method="post">
+            <h3>Sign In Here</h3>
+
+            <div class="feedback">
+                <div id="test" class="feedback error"></div>
+            </div>
+
+            <label for="username">Username</label>
+            <input type="text" placeholder="Email or Phone" id="username" name="username" required="">
+
+            <label for="password">Password</label>
+            <input type="password" placeholder="Password" id="password" name="password" required="">
+
+            <div class="button-container">
+                <button class="btn btn-login" type="submit" value="Submit">Sign In</button>
+
+                <div class="anchor-container">
+                    <a href="/signup" class="btn btn-login btn-signupe">Sign Up</a>
+                </div>
+            </div>
+        </form>
+    </div>
+    <script type="module" src="../static/js/main.js"></script>
 </body>
 </html>
