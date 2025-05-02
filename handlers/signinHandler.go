@@ -8,15 +8,15 @@ import (
 	_ "github.com/mattn/go-sqlite3"
 )
 
-func SigninHandler(w http.ResponseWriter, r *http.Request) {
+func SigninHandler(w http.ResponseWriter, r *http.Request, data Login) {
 	if r.Method == http.MethodGet {
 		UnauthorizedAccessHandler(w, r)
 		return
 	}
 
 	if r.Method == http.MethodPost {
-		username := r.FormValue("username")
-		password := r.FormValue("password")
+		username := data.Username
+		password := data.Password
 		username = strings.TrimSpace(username)
 
 		if username == "" || password == "" {

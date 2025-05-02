@@ -9,6 +9,10 @@ export async function getMessage() {
     }
 }
 
+export function checkCookie() {
+    
+}
+
 export async function login(username, password) {
     const loginData = {
         username: username,

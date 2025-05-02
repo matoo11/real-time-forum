@@ -1,6 +1,7 @@
 package handlers
 
 import (
+	"fmt"
 	"html/template"
 	"net/http"
 	"os"
@@ -50,7 +51,10 @@ func MainHandler(w http.ResponseWriter, r *http.Request) {
 	// case "/comment_dislike":
 	// 	CommentDislikeHandler(w, r)
 	case "/test":
-		jsHandler(w, r)
+		jsHandler(w)
+	case "/login":
+		fmt.Println("routes")
+		loginHandler(w, r)
 	default:
 		ErrorPage(w, http.StatusNotFound)
 	}

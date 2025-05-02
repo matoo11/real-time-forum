@@ -2,6 +2,7 @@ package handlers
 
 import (
 	"encoding/json"
+	"fmt"
 	"net/http"
 )
 
@@ -10,11 +11,12 @@ type Test struct {
 }
 
 type Login struct {
-	Username string `json:username`
-	Password string `json:password`
+	Username string `json:"username"`
+	Password string `json:"password"`
 }
-func jsHandler(w http.ResponseWriter, r *http.Request) {
-	data := Test {
+
+func jsHandler(w http.ResponseWriter) {
+	data := Test{
 		Text: "testing",
 	}
 	w.Header().Set("Content-Type", "application/json")
@@ -22,12 +24,14 @@ func jsHandler(w http.ResponseWriter, r *http.Request) {
 }
 
 func loginHandler(w http.ResponseWriter, r *http.Request) {
+	fmt.Println("here")
 	var data Login
+	
 	err := json.NewDecoder(r.Body).Decode(&data)
 	if err != nil {
-		http.Error(w, "Invalid JSON", http.StatusBadRequest)
+		http.Error(w, "Invalid JSON", http.StatusBadRequest)	
 		return
 	}
+	SigninHandler(w, r, data)
 
-	
 }
