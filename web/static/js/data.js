@@ -23,6 +23,7 @@ export async function login(username, password) {
         headers: {
           'Content-Type': 'application/json'
         },
-        body: JSON.stringify(loginData)
+        keepalive: true,
+        body: JSON.stringify(loginData),
       });
 }
