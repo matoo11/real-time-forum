@@ -7,9 +7,9 @@ export async function authCookie() {
     });
 
     const data = await res.json();
-    console.log(data)
+    console.log(data.cookie)
     
-    if (data.Cookie === true) {
+    if (data.cookie === true) {
         console.log("true")
         return true;
         

@@ -1,7 +1,7 @@
 import * as render from './render.js';
 export async function getMessage() {
     try {
-      const res = await fetch(`http://${window.location.hostname}:8080/test`);
+      const res = await fetch(`/test`);
       const data = await res.json();
       console.log(data)
       document.getElementById('test').innerText = `${data.text}`;

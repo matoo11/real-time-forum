@@ -8,21 +8,21 @@ import (
 )
 
 type Data struct {
-	Username       string
-	DisplayedPosts []DisplayedPost
+	Username       string          `json:"username"`
+	DisplayedPosts []DisplayedPost `json:"displayedPosts"`
 }
 
 type DisplayedPost struct {
-	PostID           int
-	PosterUsername   string
-	PostTime         time.Time
-	PostText         string
-	Categories       []string
-	NumberOfLikes    int
-	NumberOfDislikes int
-	Comments         []DisplayedComment
-	IsLiked          bool
-	IsDisLiked       bool
+	PostID           int                `json:"postID"`
+	PosterUsername   string             `json:"posterUsername"`
+	PostTime         time.Time          `json:"postTime"`
+	PostText         string             `json:"postText"`
+	Categories       []string           `json:"categories"`
+	NumberOfLikes    int                `json:"numberOfLikes"`
+	NumberOfDislikes int                `json:"numberOfDislikes"`
+	Comments         []DisplayedComment `json:"comments"`
+	IsLiked          bool               `json:"isLiked"`
+	IsDisLiked       bool               `json:"isDisLiked"`
 }
 
 type DisplayedComment struct {
