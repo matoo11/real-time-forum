@@ -1,3 +1,4 @@
+import * as render from './render.js';
 export async function getMessage() {
     try {
       const res = await fetch(`http://${window.location.hostname}:8080/test`);
@@ -7,10 +8,6 @@ export async function getMessage() {
     } catch (err) {
       console.error('Error:', err);
     }
-}
-
-export function checkCookie() {
-    
 }
 
 export async function login(username, password) {
@@ -26,4 +23,6 @@ export async function login(username, password) {
         keepalive: true,
         body: JSON.stringify(loginData),
       });
+      render.renderPage();
+    
 }

@@ -2,11 +2,6 @@
 <html lang="en">
 
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Home</title>
-    <link href="https://maxcdn.bootstrapcdn.com/font-awesome/4.3.0/css/font-awesome.min.css" rel="stylesheet">
-    <link rel="stylesheet" href="../static/css/home.css">
 </head>
 
 <body>
@@ -17,19 +12,13 @@
             <div class="shape"></div>
         </div>
         <header class="header">
-            {{if .Username}}
+            
             <div class="header-left">
-                <h2> {{.Username}}</h2>
+                <h2>username</h2>
             </div>
             <div class="header-center">Real Time Forum</div>
             <div class="header-right"></div>
-            {{else}}
-            <div class="header-left">
-                <h2></h2>
-            </div>
-            <div class="header-center">Real Time Forum</div>
-            <div class="header-right"></div>
-            {{end}}
+            
         </header>
 
         <div class="sidebar">

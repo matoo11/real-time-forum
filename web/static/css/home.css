@@ -23,6 +23,16 @@ body {
     z-index: -1;
 }
 
+#content {
+    z-index: 1000;
+}
+
+#signin {
+    display: none;
+}
+
+
+
 .shape {
     position: absolute;
     background: linear-gradient(45deg, #6366f1, #3b82f6);

@@ -26,35 +26,16 @@ func MainHandler(w http.ResponseWriter, r *http.Request) {
 	switch r.URL.Path {
 	case "/":
 		RenderTemplate(w, "./web/templates/main.html", nil)
-		// RenderTemplate(w, templates["index"], struct {
-		// 	Username string
-		// }{
-		// 	Username: LoggedInUsername,
-		// })
-		// http.Redirect(w, r, "/signin", http.StatusFound)
-	// case "/signin":
-	// 	SigninHandler(w, r)
-	// case "/signup":
-	// 	SignupHandler(w, r)
-	// case "/signout":
-	// 	SignoutHandler(w, r)
-	// case "/home":
-	// 	HomeHandler(w, r)
-	// case "/create_comment":
-	// 	CreateCommentHandler(w, r)
-	// case "/post_like":
-	// 	PostLikeHandler(w, r)
-	// case "/post_dislike":
-	// 	PostDislikeHandler(w, r)
-	// case "/comment_like":
-	// 	CommentLikeHandler(w, r)
-	// case "/comment_dislike":
-	// 	CommentDislikeHandler(w, r)
+	case "/auth":
+		cookieAuth(w, r)
 	case "/test":
+		fmt.Println("test")
 		jsHandler(w)
 	case "/login":
 		fmt.Println("routes")
 		loginHandler(w, r)
+	case "/catigories":
+		
 	default:
 		ErrorPage(w, http.StatusNotFound)
 	}

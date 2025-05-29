@@ -2,7 +2,7 @@ package handlers
 
 import (
 	"encoding/json"
-	"fmt"
+	"forum/store/dbConn"
 	"net/http"
 )
 
@@ -19,19 +19,55 @@ func jsHandler(w http.ResponseWriter) {
 	data := Test{
 		Text: "testing",
 	}
+
 	w.Header().Set("Content-Type", "application/json")
-	json.NewEncoder(w).Encode(data)
+	err := json.NewEncoder(w).Encode(data)
+	if err != nil {
+		http.Error(w, "Invalid JSON", http.StatusBadRequest)
+		return
+	}
 }
 
 func loginHandler(w http.ResponseWriter, r *http.Request) {
-	fmt.Println("here")
 	var data Login
-	
-	err := json.NewDecoder(r.Body).Decode(&data)
-	if err != nil {
-		http.Error(w, "Invalid JSON", http.StatusBadRequest)	
-		return
-	}
+
+	jsonDecode(w, r, &data)
 	SigninHandler(w, r, data)
 
+}
+
+func jsonDecode(w http.ResponseWriter, r *http.Request, data interface{}) {
+	err := json.NewDecoder(r.Body).Decode(&data)
+	if err != nil {
+		http.Error(w, "Invalid JSON", http.StatusBadRequest)
+		return
+	}
+}
+
+func jsonEncode(w http.ResponseWriter, data interface{}) {
+	w.Header().Set("Content-Type", "application/json")
+	err := json.NewEncoder(w).Encode(data)
+	if err != nil {
+		http.Error(w, "Invalid JSON", http.StatusBadRequest)
+		return
+	}
+}
+
+func cookieAuth(w http.ResponseWriter, r *http.Request) {
+	_, err := dbConn.GetSessionFromCookie(r)
+	response := struct {
+		Cookie bool `json:"cookie"`
+	}{
+		Cookie: true,
+	}
+	if err != nil {
+		response.Cookie = false
+		jsonEncode(w, response)
+	} else {
+		jsonEncode(w, response)
+	}
+}
+
+func categoriesHandler(w http.ResponseWriter, r *http.Request) {
+	
 }
