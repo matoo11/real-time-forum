@@ -35,7 +35,22 @@ func MainHandler(w http.ResponseWriter, r *http.Request) {
 		fmt.Println("routes")
 		loginHandler(w, r)
 	case "/catigories":
-		
+
+	case "/post":
+		HomeHandler(w, r)
+	case "/api/createPost":
+		fmt.Println("worked")
+		CreatePostHandler(w, r)
+	case "/api/createComment":
+		CreateCommentHandler(w, r)
+	case "/api/post_like":
+		PostLikeHandler(w, r)
+	case "/api/post_dislike":
+		PostDislikeHandler(w, r)
+	case "/api/comment_like":
+		CommentLikeHandler(w, r)
+	case "/api/comment_dislike":
+		CommentDislikeHandler(w, r)
 	default:
 		ErrorPage(w, http.StatusNotFound)
 	}

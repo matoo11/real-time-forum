@@ -2,6 +2,7 @@ package handlers
 
 import (
 	"encoding/json"
+	"fmt"
 	"forum/store/dbConn"
 	"net/http"
 )
@@ -38,6 +39,7 @@ func jsonDecode(w http.ResponseWriter, r *http.Request, data interface{}) {
 		http.Error(w, "Invalid JSON", http.StatusBadRequest)
 		return
 	}
+	fmt.Println("json")
 }
 
 func jsonEncode(w http.ResponseWriter, data interface{}) {

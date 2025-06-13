@@ -19,3 +19,9 @@ export async function authCookie() {
         return false;
     }
 }
+
+export function authentication() {
+    auth.authCookie().then(result => {
+        return result;
+    });
+}

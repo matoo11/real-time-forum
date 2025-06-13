@@ -1,6 +1,7 @@
 package handlers
 
 import (
+	"fmt"
 	"forum/store/dbConn"
 	"log"
 	"net/http"
@@ -8,8 +9,31 @@ import (
 )
 
 func CreatePostHandler(w http.ResponseWriter, r *http.Request) {
-	message := r.FormValue("post")
-	categories := r.Form["category"]
+	var LoggedInUserID int
+
+	session, err := dbConn.GetSessionFromCookie(r)
+	if err != nil {
+		LoggedInUserID = 0
+		// LoggedInUsername = ""
+		http.Redirect(w, r, "/", http.StatusFound)
+		return
+	} else {
+
+		LoggedInUserID = session.UserID
+		// LoggedInUsername = user.Username
+	}
+
+	fmt.Println("here1")
+	data := struct {
+		Message    string   `json:"message"`
+		Catigories []string `json:"catigories"`
+	}{}
+	jsonDecode(w, r, &data)
+
+	message := data.Message
+	categories := data.Catigories
+	fmt.Println(message)
+	fmt.Println(categories)
 	validCategories := map[string]bool{
 		"":        true,
 		"General": true,
@@ -38,8 +62,28 @@ func CreatePostHandler(w http.ResponseWriter, r *http.Request) {
 }
 
 func PostLikeDislikeHandler(w http.ResponseWriter, r *http.Request, actionType string) {
+	var LoggedInUserID int
 
-	postID := r.FormValue("postID")
+	session, err := dbConn.GetSessionFromCookie(r)
+	if err != nil {
+		LoggedInUserID = 0
+		// LoggedInUsername = ""
+		http.Redirect(w, r, "/", http.StatusFound)
+		return
+	} else {
+
+		LoggedInUserID = session.UserID
+		// LoggedInUsername = user.Username
+	}
+	data := struct {
+		PostID string `json:"postID"`
+	}{}
+
+	jsonDecode(w, r, &data)
+	
+	fmt.Println(data)
+	
+	postID := data.PostID
 
 	postIDInt, err := strconv.Atoi(postID)
 	if err != nil {
@@ -71,7 +115,7 @@ func PostLikeDislikeHandler(w http.ResponseWriter, r *http.Request, actionType s
 		return
 	}
 
-	http.Redirect(w, r, "/home", http.StatusFound)
+	http.Redirect(w, r, "/", http.StatusFound)
 
 }
 

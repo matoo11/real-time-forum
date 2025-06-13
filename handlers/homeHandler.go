@@ -6,14 +6,16 @@ import (
 	"net/http"
 )
 
-var LoggedInUsername string
-var LoggedInUserID int
-
 func HomeHandler(w http.ResponseWriter, r *http.Request) {
+	var LoggedInUsername string
+	var LoggedInUserID int
+	
 	session, err := dbConn.GetSessionFromCookie(r)
 	if err != nil {
 		LoggedInUserID = 0
 		LoggedInUsername = ""
+		http.Redirect(w, r, "/", http.StatusFound)
+		return
 	} else {
 		user, err := dbConn.GetUserByID(session.UserID)
 		if err != nil {
@@ -37,9 +39,11 @@ func HomeHandler(w http.ResponseWriter, r *http.Request) {
 				Username:       LoggedInUsername,
 				DisplayedPosts: displayedPosts,
 			}
-			RenderTemplate(w, "./web/templates/home.html", data)
+			// RenderTemplate(w, "./web/templates/home.html", data)
+			jsonEncode(w, data)
 			return
 		}
+
 		myPosts := r.URL.Query().Get("myposts")
 		if myPosts != "" {
 			displayedPosts, err = dbConn.RetrieveAllDataForDisplayByUserID(LoggedInUserID)
@@ -52,7 +56,8 @@ func HomeHandler(w http.ResponseWriter, r *http.Request) {
 				Username:       LoggedInUsername,
 				DisplayedPosts: displayedPosts,
 			}
-			RenderTemplate(w, "./web/templates/home.html", data)
+			// RenderTemplate(w, "./web/templates/home.html", data)
+			jsonEncode(w, data)
 			return
 		}
 		myLikedPosts := r.URL.Query().Get("mylikedposts")
@@ -67,7 +72,8 @@ func HomeHandler(w http.ResponseWriter, r *http.Request) {
 				Username:       LoggedInUsername,
 				DisplayedPosts: displayedPosts,
 			}
-			RenderTemplate(w, "./web/templates/home.html", data)
+			// RenderTemplate(w, "./web/templates/home.html", data)
+			jsonEncode(w, data)
 			return
 		}
 		displayedPosts, err = dbConn.RetrieveAllDataForDisplay(LoggedInUserID)
@@ -80,7 +86,9 @@ func HomeHandler(w http.ResponseWriter, r *http.Request) {
 			Username:       LoggedInUsername,
 			DisplayedPosts: displayedPosts,
 		}
-		RenderTemplate(w, "./web/templates/home.html", data)
+		fmt.Println("home")
+
+		jsonEncode(w, data)
 		return
 	}
 

@@ -1,6 +1,7 @@
 package handlers
 
 import (
+	"fmt"
 	"forum/store/dbConn"
 	"log"
 	"net/http"
@@ -8,9 +9,33 @@ import (
 )
 
 func CreateCommentHandler(w http.ResponseWriter, r *http.Request) {
-	commentText := r.FormValue("commentText")
-	postID := r.FormValue("postID")
+	// commentText := r.FormValue("commentText")
+	// postID := r.FormValue("postID")
 
+	// var LoggedInUsername string
+	var LoggedInUserID int
+
+	session, err := dbConn.GetSessionFromCookie(r)
+	if err != nil {
+		LoggedInUserID = 0
+		// LoggedInUsername = ""
+		http.Redirect(w, r, "/", http.StatusFound)
+		return
+	} else {
+
+		LoggedInUserID = session.UserID
+		// LoggedInUsername = user.Username
+	}
+
+	data := struct {
+		CommentText string `json:"commentText"`
+		PostID      string `json:"postID"`
+	}{}
+
+	jsonDecode(w, r, &data)
+	fmt.Println("comments here")
+	commentText := data.CommentText
+	postID := data.PostID
 	if commentText == "" {
 		ErrorPage(w, http.StatusBadRequest)
 		return
@@ -43,9 +68,31 @@ func CreateCommentHandler(w http.ResponseWriter, r *http.Request) {
 }
 
 func CommentLikeDislikeHandler(w http.ResponseWriter, r *http.Request, actionType string) {
-	postID := r.FormValue("postID")
-	commentID := r.FormValue("commentID")
+	var LoggedInUserID int
 
+	session, err := dbConn.GetSessionFromCookie(r)
+	if err != nil {
+		LoggedInUserID = 0
+		// LoggedInUsername = ""
+		http.Redirect(w, r, "/", http.StatusFound)
+		return
+	} else {
+
+		LoggedInUserID = session.UserID
+		// LoggedInUsername = user.Username
+	}
+
+	// postID := r.FormValue("postID")
+	// commentID := r.FormValue("commentID")
+	data := struct {
+		PostID    string `json:"postID"`
+		CommentID string `json:"commentID"`
+	}{}
+
+	jsonDecode(w, r, &data)
+	postID := data.PostID
+	commentID := data.CommentID
+	
 	postIDInt, err := strconv.Atoi(postID)
 	if err != nil {
 		ErrorPage(w, http.StatusBadRequest)

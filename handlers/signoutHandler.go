@@ -25,8 +25,8 @@ func SignoutHandler(w http.ResponseWriter, r *http.Request) {
 		Secure:   false,
 	})
 
-	LoggedInUserID = 0
-	LoggedInUsername = ""
+	// LoggedInUserID = 0
+	// LoggedInUsername = ""
 
 	http.Redirect(w, r, "/", http.StatusFound)
 }

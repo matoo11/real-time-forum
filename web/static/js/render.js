@@ -1,15 +1,15 @@
-import * as data from './data.js';
+import * as Data from './data.js';
 import * as auth from './auth.js';
 
 
-data.getMessage();
+Data.getMessage();
 document.addEventListener('DOMContentLoaded', () => {
     renderPage();
 })
 
 
 export function renderPage() {
-    auth.authCookie().then(result => {
+    auth.authCookie().then(async result => {
         if (result === true) {
             console.log('here')
             document.head.innerHTML = `
@@ -19,6 +19,8 @@ export function renderPage() {
             <link href="https://maxcdn.bootstrapcdn.com/font-awesome/4.3.0/css/font-awesome.min.css" rel="stylesheet">
             <link rel="stylesheet" href="../static/css/home.css">
             `;
+            await renderHome();
+            
         } else {
             document.head.innerHTML = `
             <title>Login Form</title>
@@ -30,4 +32,169 @@ export function renderPage() {
             `;
         }
     });
+}
+
+export async function renderHome() {
+
+    const data = await Data.homeData();
+    
+    document.getElementById("username").innerText = data.username;
+    let postlist = document.getElementById("posts-list")
+    postlist.innerHTML = `
+            <form method="post" class="post-form" id="createPost">
+                <textarea id="postt" name="post" placeholder="Enter a message" required class="post-input"></textarea>
+                <div class="category-container">
+                    <div class="category-label">Choose your categories:</div>
+                    <div class="checkbox-container">
+                        <input type="checkbox" id="general" name="category" value="General">
+                        <label for="general">General</label>
+
+                        <input type="checkbox" id="sport" name="category" value="Sport">
+                        <label for="sport">Sport</label>
+
+                        <input type="checkbox" id="gaming" name="category" value="Gaming">
+                        <label for="gaming">Gaming</label>
+                    </div>
+                </div>
+                <button type="submit" class="post-submit">Post</button>
+            </form>`;
+    for (let i = 0; i < data.displayedPosts.length; i++) {
+        let d = data.displayedPosts[i];
+        // console.log(data.displayedPosts)
+
+        let catigories = ``;
+        for (let j = 0; j < d.categories.length; j++) {
+            catigories += `
+            <span class="category-tag">${d.categories[j]}</span>`;
+        }
+
+        let isLiked = ``;
+        let isDisLiked = ``;
+        if (d.isLiked) {
+            isLiked = `
+            <button type="submit" class="btn text-green">
+                <i class="fa fa-thumbs-up"></i> ${d.numberOfLikes}
+            </button>`;
+        } else {
+            isLiked = `
+            <button type="submit" class="btn text-gray">
+                <i class="fa fa-thumbs-up"></i> ${d.numberOfLikes}
+            </button>`
+        }
+
+        if (d.isDisLiked) {
+            isDisLiked = `
+            <button type="submit" class="btn text-red">
+                <i class="fa fa-thumbs-down"></i> ${d.numberOfDislikes}
+            </button>`;
+        } else {
+            isDisLiked = `
+            <button type="submit" class="btn text-gray">
+                <i class="fa fa-thumbs-down"></i> ${d.numberOfDislikes}
+            </button>`
+        }
+
+        let comments = ``;
+        // console.log(d.comments)
+        for (let j = 0; j < d.comments?.length; j++) {
+            let comment = d.comments[j];
+            let cisLiked = ``;
+            let cisDisLiked = ``;
+            if (comment.isLiked) {
+                cisLiked = `
+                <button type="submit" class="btn text-green">
+                    <i class="fa fa-thumbs-up"></i> ${comment.numberOfLikes}
+                </button>`;
+            } else {
+                cisLiked = `
+                <button type="submit" class="btn text-gray">
+                    <i class="fa fa-thumbs-up"></i> ${comment.numberOfLikes}
+                </button>`
+            }
+
+            if (comment.isDisLiked) {
+                cisDisLiked = `
+                <button type="submit" class="btn text-red">
+                    <i class="fa fa-thumbs-down"></i> ${comment.numberOfDislikes}
+                </button>`;
+            } else {
+                cisDisLiked = `
+                <button type="submit" class="btn text-gray">
+                   <i class="fa fa-thumbs-down"></i> ${comment.numberOfDislikes}
+                </button>`
+            }
+
+            comments += `
+            <div class="post-comment">
+                <img src="../static/images/no-profile-picture-icon.webp" alt="" class="profile-photo-sm">
+                <p><b>${comment.commenterUsername}: </b> ${comment.commentText} <br>
+                    <span class="text-muted">${new Date(comment.commentTime).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric', hour: 'numeric', minute: '2-digit', hour12: true }).replace(', ', ' at ').toLowerCase().replace(/(\d+:\d+)\s*(am|pm)/, '$1$2')}</span>
+                </p>
+
+                <div class="comment-reaction">
+                    <form id="comment_like-${comment.commentID}" method="POST" class="reaction-form">
+                        <input type="hidden" name="postID" value="${d.postID}">
+                        <input type="hidden" name="commentID" value="${comment.commentID}">
+                        
+                        ${cisLiked}
+                        
+                    </form>
+
+                    <form id="comment_dislike-${comment.commentID}" method="POST" class="reaction-form">
+                        <input type="hidden" name="postID" value="${d.postID}">
+                        <input type="hidden" name="commentID" value="${comment.commentID}">
+                        
+                        ${cisDisLiked}
+                        
+                    </form>
+                </div>
+            </div>`
+        }
+
+        postlist.innerHTML += `
+        <div class="post-content">
+        <div class="post-container">
+        <img src="../static/images/no-profile-picture-icon.webp" alt="user" class="profile-photo-md pull-left">
+        <div class="post-detail">
+            <div class="user-info">
+                <h3><b>${d.posterUsername}</b></h3>
+                <p class="text-muted">Posted on ${new Date(d.postTime).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric', hour: 'numeric', minute: '2-digit', hour12: true }).replace(', ', ' at ').toLowerCase().replace(/(\d+:\d+)\s*(am|pm)/, '$1$2')}</p>
+            </div>
+            <div class="post-text">
+                <p>${d.postText}</p>
+            </div>
+
+            <div class="category-tags">
+                ${catigories}
+            </div>
+
+            <div class="reaction">
+                <form id="post_like-${d.postID}" method="POST" class="reaction-form">
+                    <input type="hidden" name="postID" value="${d.postID}">
+                    ${isLiked}
+                </form>
+                <form id="post_dislike-${d.postID}" method="POST" class="reaction-form">
+                    <input type="hidden" name="postID" value="${d.postID}">
+                    ${isDisLiked}
+                </form>
+            </div>
+
+            <div class="line-divider"></div>
+
+            
+            ${comments}
+            
+
+            <div class="post-comment">
+                <form method="POST" id="createComment-${d.postID}>
+                    <img src="../static/images/no-profile-picture-icon.webp" alt="" class="profile-photo-sm">
+                    <input type="text" class="form-control" name="commentText" placeholder="Post a comment" required>
+                    <input type="hidden" name="postID" value="${d.postID}">
+                    <button type="submit" class="custom-btn custom-btn-primary">Comment</button>
+                </form>
+            </div>
+        </div>
+    </div>
+    </div>`;
+    }
 }

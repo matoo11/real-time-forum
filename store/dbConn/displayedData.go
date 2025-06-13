@@ -26,15 +26,15 @@ type DisplayedPost struct {
 }
 
 type DisplayedComment struct {
-	CommentID         int
-	PostID            int
-	CommenterUsername string
-	CommentTime       time.Time
-	CommentText       string
-	NumberOfLikes     int
-	NumberOfDislikes  int
-	IsLiked           bool
-	IsDisLiked        bool
+	CommentID         int       `json:"commentID"`
+	PostID            int       `json:"postID"`
+	CommenterUsername string    `json:"commenterUsername"`
+	CommentTime       time.Time `json:"commentTime"`
+	CommentText       string    `json:"commentText"`
+	NumberOfLikes     int       `json:"numberOfLikes"`
+	NumberOfDislikes  int       `json:"numberOfDislikes"`
+	IsLiked           bool      `json:"isLiked"`
+	IsDisLiked        bool      `json:"isDisLiked"`
 }
 
 func RetrieveAllDataForDisplay(userID int) ([]DisplayedPost, error) {
