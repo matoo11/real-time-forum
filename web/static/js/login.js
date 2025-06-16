@@ -26,3 +26,39 @@ export async function login(username, password) {
     render.renderPage();
 
 }
+
+const signupForm = document.getElementById('signupForm');
+signupForm.onsubmit = (e) => {
+    e.preventDefault();
+    const username = signupForm.username.value;
+    const email = signupForm.email.value;
+    const firstName = signupForm.firstName.value;
+    const lastName = signupForm.lastName.value;
+    const password = signupForm.password.value;
+    const confirmPassword = signupForm.confirmPassword.value;
+    const dateOfBirth = signupForm.dateOfBirth.value;
+    
+    signup(username, email, firstName, lastName, password, confirmPassword, dateOfBirth);
+};
+
+export async function signup(username, email, firstName, lastName, password, confirmPassword, dateOfBirth) {
+    const signupData = {
+        username: username,
+        email: email,
+        firstName: firstName,
+        lastName: lastName,
+        password: password,
+        confirmPassword: confirmPassword,
+        dateOfBirth: dateOfBirth
+    }
+    
+    await fetch('/signup', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json'
+        },
+        keepalive: true,
+        body: JSON.stringify(signupData),
+    });
+    render.renderPage();
+}

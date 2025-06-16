@@ -34,6 +34,8 @@ func MainHandler(w http.ResponseWriter, r *http.Request) {
 	case "/login":
 		fmt.Println("routes")
 		loginHandler(w, r)
+	case "/signup":
+		signUpHandlerJs(w, r)
 	case "/catigories":
 
 	case "/post":
@@ -51,6 +53,8 @@ func MainHandler(w http.ResponseWriter, r *http.Request) {
 		CommentLikeHandler(w, r)
 	case "/api/comment_dislike":
 		CommentDislikeHandler(w, r)
+	case "/signout":
+		SignoutHandler(w, r)
 	default:
 		ErrorPage(w, http.StatusNotFound)
 	}

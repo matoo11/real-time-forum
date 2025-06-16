@@ -71,3 +71,12 @@ document.addEventListener('submit', async (e) => {
 
 });
 
+document.addEventListener('click', (e) => {
+    
+    if (e.target.id === 'signupb') {
+        render.renderSignUp();
+    }
+    if (e.target.id === 'signinb') {
+        location.reload();
+    }
+});

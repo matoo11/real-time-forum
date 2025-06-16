@@ -54,6 +54,32 @@ func CreateUser(user User) error {
 	return nil
 }
 
+func GetAllUsers() ([]DisplayedUsers, error) {
+	var users []DisplayedUsers
+	statement := `SELECT User_id, User_Name,
+	First_Name, Last_Name FROM Users`
+	data, err := dbHandler.DB.Query(statement)
+	if err != nil {
+		return nil, err
+	}
+	defer data.Close()
+	for data.Next() {
+		var user DisplayedUsers
+		err := data.Scan(&user.UserID,
+			&user.Username,
+			user.FirstName,
+			user.LastName)
+		if err != nil {
+			return nil, err
+		}
+		users = append(users, user)
+	}
+	if err := data.Err(); err != nil {
+		return nil, err
+	}
+	return users, nil
+}
+
 func GetUserByID(userID int) (User, error) {
 	statement := "SELECT * FROM Users WHERE User_ID = ? AND Is_Active = 1"
 	var user User

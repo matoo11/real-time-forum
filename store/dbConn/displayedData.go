@@ -12,6 +12,11 @@ type Data struct {
 	DisplayedPosts []DisplayedPost `json:"displayedPosts"`
 }
 
+type DisplayedUsers struct {
+	UserID                         int
+	Username, FirstName, LastName string
+}
+
 type DisplayedPost struct {
 	PostID           int                `json:"postID"`
 	PosterUsername   string             `json:"posterUsername"`

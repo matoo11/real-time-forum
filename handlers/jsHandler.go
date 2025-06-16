@@ -33,6 +33,12 @@ func loginHandler(w http.ResponseWriter, r *http.Request) {
 
 }
 
+func signUpHandlerJs(w http.ResponseWriter, r *http.Request) {
+	var data SignupRequest
+	jsonDecode(w, r, &data)
+	SignupHandler(w, r, data)
+}
+
 func jsonDecode(w http.ResponseWriter, r *http.Request, data interface{}) {
 	err := json.NewDecoder(r.Body).Decode(&data)
 	if err != nil {

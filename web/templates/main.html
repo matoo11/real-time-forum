@@ -6,37 +6,78 @@
 
 <body>
 
+    <div class="background">
+        <div class="shape"></div>
+        <div class="shape"></div>
+    </div>
     <div id="content">
-        <div class="background">
-            <div class="shape"></div>
-            <div class="shape"></div>
-        </div>
         <header class="header">
-            
+
             <div class="header-left" id="username">
                 <h2>username</h2>
             </div>
             <div class="header-center">Real Time Forum</div>
             <div class="header-right"></div>
-            
+
         </header>
 
         <div class="sidebar">
-            
             <div class="sidebar-logo">
+                Online Users
             </div>
-            
+            <div id="sidebar-links" class="sidebar-links"></div>
+
             <div class="sidebar-options">
-                <a href="/signout" class="sidebar-link signout">Sign Out</a>
+                <a href="signout" class="sidebar-link signout">Sign Out</a>
             </div>
         </div>
 
         <div class="main-content">
+            <div id="chatContainer">
+                <div class="popup-chat-trigger" id="popupChatTrigger">
+                    <svg viewBox="0 0 24 24">
+                        <path
+                            d="M20 2H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h4l4 4 4-4h4c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm-2 12H6v-2h12v2zm0-3H6V9h12v2zm0-3H6V6h12v2z" />
+                    </svg>
+                </div>
 
-            <div class="posts-list" id="posts-list">
-                
+                <div class="popup-chat-window" id="popupChatWindow">
+                    <div class="popup-chat-header" id="popupChatHeader">
+                        <h3>Real Time Chat</h3>
+                        <p>Join the conversation</p>
+                    </div>
+
+                    <div class="popup-chat-messages" id="popupChatMessages">
+                        <div class="popup-message-item">
+                            <div class="popup-message-header">
+                                <div class="popup-user-avatar">AI</div>
+                                <div class="popup-user-info">
+                                    <h4>ChatBot</h4>
+                                    <p>Just now</p>
+                                </div>
+                            </div>
+                            <div class="popup-message-content">
+                                Welcome to the chat! How can I help you today?
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="popup-chat-input">
+                        <div class="popup-input-container">
+                            <input type="text" id="popupMessageInput" placeholder="Post a comment">
+                            <button class="popup-send-btn" id="popupSendBtn">
+                                <svg viewBox="0 0 24 24">
+                                    <path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z" />
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+                </div>
             </div>
-                
+            <div class="posts-list" id="posts-list">
+
+            </div>
+
         </div>
     </div>
 
@@ -58,11 +99,77 @@
                 <button class="btn btn-login" type="submit" value="Submit">Sign In</button>
 
                 <div class="anchor-container">
-                    <a href="/signup" class="btn btn-login btn-signupe">Sign Up</a>
+                    <a id="signupb" class="btn btn-login btn-signupe">Sign Up</a>
                 </div>
+            </div>
+        </form>
+    </div>
+    <div id="signup">
+        <form id="signupForm" method="post" class="signup-form">
+            <h3>Sign up</h3>
+
+            <!-- ---------------- -->
+            <!-- Feedback Section -->
+            <!-- ---------------- -->
+            <div class="feedback">
+                {{if .Feedback}}
+                {{if eq .FeedbackType "success"}}
+                <div class="feedback success">{{.Feedback}}</div>
+                {{else}}
+                <div class="feedback error">{{.Feedback}}</div>
+                {{end}}
+                {{end}}
+            </div>
+
+            <!-- ---------------- -->
+            <!-- Feedback Section -->
+            <!-- ---------------- -->
+            <div class="form-group">
+                <label for="username">Username</label>
+                <input type="text" placeholder="Enter your username" name="username" required>
+            </div>
+
+            <div class="form-group">
+                <label for="email">Email</label>
+                <input type="text" placeholder="Enter your Email" id="email" name="email" required>
+            </div>
+
+            <div class="form-group">
+                <label for="firstName">First Name</label>
+                <input type="text" placeholder="Enter your First Name" id="firstName" name="firstName" required>
+            </div>
+
+            <div class="form-group">
+                <label for="lastName">Last Name</label>
+                <input type="text" placeholder="Enter your Last Name" id="lastName" name="lastName" required>
+            </div>
+
+            <div class="form-group">
+                <label for="password">Password</label>
+                <input type="password" placeholder="Password" name="password" required>
+            </div>
+
+            <div class="form-group">
+                <label for="confirmPassword">Confirm Password</label>
+                <input type="password" placeholder="Confirm Password" id="confirmPassword" name="confirmPassword"
+                    required>
+            </div>
+
+            <div class="form-group">
+                <label for="birthday">Birthday</label>
+                <input type="date" id="dateOfBirth" name="dateOfBirth" required>
+            </div>
+
+            <!-- Submit Button Section -->
+            <button type="submit" value="Submit" class="btn btn-signup">Sign up</button>
+
+            <div class="form-group">
+                <label for="birthday">Already have an account?</label>
+                <a id="signinb" class="btn btn-signup">Login</a>
             </div>
         </form>
     </div>
     <script type="module" src="../static/js/main.js"></script>
 </body>
+
 </html>

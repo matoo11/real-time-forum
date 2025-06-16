@@ -1,9 +1,10 @@
 import * as Data from './data.js';
 import * as auth from './auth.js';
-
+import './chat.js';
 
 Data.getMessage();
 document.addEventListener('DOMContentLoaded', () => {
+    
     renderPage();
 })
 
@@ -20,7 +21,7 @@ export function renderPage() {
             <link rel="stylesheet" href="../static/css/home.css">
             `;
             await renderHome();
-            
+
         } else {
             document.head.innerHTML = `
             <title>Login Form</title>
@@ -34,12 +35,26 @@ export function renderPage() {
     });
 }
 
+export function renderSignUp() {
+    document.getElementById('signup').style.display = 'flex';
+    document.getElementById('signin').style.display = 'none';
+}
+
 export async function renderHome() {
 
     const data = await Data.homeData();
-    
+
     document.getElementById("username").innerText = data.username;
-    let postlist = document.getElementById("posts-list")
+    document.getElementById("sidebar-links").innerHTML = `
+            <a class="sidebar-link">
+                <div class="user-avatar">
+                    JD
+                    <div class="online-status"></div>
+                </div>
+                mothman
+            </a>`;
+
+    let postlist = document.getElementById("posts-list");
     postlist.innerHTML = `
             <form method="post" class="post-form" id="createPost">
                 <textarea id="postt" name="post" placeholder="Enter a message" required class="post-input"></textarea>

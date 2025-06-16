@@ -8,13 +8,13 @@ import (
 )
 
 type SignupRequest struct {
-	Username        string
-	Email           string
-	Password        string
-	ConfirmPassword string
-	FirstName       string
-	LastName        string
-	DateOfBirth     *time.Time
+	Username        string     `json:"username"`
+	Email           string     `json:"email"`
+	Password        string     `json:"password"`
+	ConfirmPassword string     `json:"confirmPassword"`
+	FirstName       string     `json:"firstName"`
+	LastName        string     `json:"lastName"`
+	DateOfBirth     *time.Time `json:"dateOfBirth"`
 }
 
 // ============================================================
@@ -23,37 +23,38 @@ type SignupRequest struct {
 
 // SignupHandler - Handles user sign-up by verifying the user's details,
 // creating a new user, and storing the user's information.
-func SignupHandler(w http.ResponseWriter, r *http.Request) {
+func SignupHandler(w http.ResponseWriter, r *http.Request, data SignupRequest) {
 	if r.Method == http.MethodGet {
 		RenderTemplate(w, templates["signup"], nil)
 		return
 	}
-
+	
 	if r.Method == http.MethodPost {
-		requestBody, err := ParseSignupRequest(r)
-		if err != nil {
-			ErrorPage(w,http.StatusBadRequest)
-			return
-		}
-
-		err = VerifyUserInfo(requestBody)
-		if err != nil {
-			feedback := err.Error()
-			RenderSignupFeedback(w, feedback, "error")
-			return
-		}
-
-		userInfo:= GenerateNewValidUser(requestBody)
-
-		if err= dbConn.CreateUser(userInfo); err!=nil {
-			ErrorPage(w,http.StatusInternalServerError)
-			return 
-		}
-
+		// requestBody, err := ParseSignupRequest(r)
+		// if err != nil {
+			// 	ErrorPage(w, http.StatusBadRequest)
+			// 	return
+			// }
+			requestBody := data
+			err := VerifyUserInfo(requestBody)
+			if err != nil {
+				feedback := err.Error()
+				RenderSignupFeedback(w, feedback, "error")
+				return
+			}
+			
+			userInfo := GenerateNewValidUser(requestBody)
+			
+			if err = dbConn.CreateUser(userInfo); err != nil {
+				ErrorPage(w, http.StatusInternalServerError)
+				return
+			}
+			
+			fmt.Println("fuck sign up")
 		feedback := "Registration successful!"
 		RenderSignupFeedback(w, feedback, "success")
 	} else {
-		ErrorPage(w,http.StatusMethodNotAllowed)
+		ErrorPage(w, http.StatusMethodNotAllowed)
 	}
 }
 
@@ -63,7 +64,7 @@ func SignupHandler(w http.ResponseWriter, r *http.Request) {
 
 // GenerateNewValidUser - Returns a User Struct from the SignupRequest
 func GenerateNewValidUser(requestInfo SignupRequest) dbConn.User {
-	user := dbConn.User {
+	user := dbConn.User{
 		Username:    requestInfo.Username,
 		Password:    requestInfo.Password,
 		Email:       requestInfo.Email,
@@ -110,7 +111,7 @@ func ConvertStringToDate(dateStr string) (*time.Time, error) {
 	return nil, nil
 }
 
-//! // HACK: Maybe we need to shift this function to a seperate file called "render.go"
+// ! // HACK: Maybe we need to shift this function to a seperate file called "render.go"
 // RenderSignupFeedback - Renders the Feedback to the signup template
 func RenderSignupFeedback(w http.ResponseWriter, feedback string, feedbackType string) {
 	signUpFeedback := struct {

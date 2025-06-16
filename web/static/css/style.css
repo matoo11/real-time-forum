@@ -35,6 +35,26 @@ body {
     position: absolute;
 }
 
+#signup {
+    display: none;
+    color: #f8fafc;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    line-height: 1.6;
+    overflow-x: hidden;
+    position: relative;
+    padding: 30px 15px;
+    width: 100%;
+    height: 100%;
+    z-index: 1;
+    position: absolute;
+}
+
+#content {
+    display: none;
+}
+
 /* Background elements */
 .background {
     position: fixed;
