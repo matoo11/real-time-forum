@@ -60,6 +60,7 @@ func GetAllUsers() ([]DisplayedUsers, error) {
 	First_Name, Last_Name FROM Users`
 	data, err := dbHandler.DB.Query(statement)
 	if err != nil {
+		fmt.Println("fuck2")
 		return nil, err
 	}
 	defer data.Close()
@@ -67,18 +68,20 @@ func GetAllUsers() ([]DisplayedUsers, error) {
 		var user DisplayedUsers
 		err := data.Scan(&user.UserID,
 			&user.Username,
-			user.FirstName,
-			user.LastName)
+			&user.FirstName,
+			&user.LastName)
 		if err != nil {
+			fmt.Println("fuck4")
 			return nil, err
 		}
 		users = append(users, user)
 	}
 	if err := data.Err(); err != nil {
+		fmt.Println("fuck3")
 		return nil, err
 	}
 	return users, nil
-}
+}	
 
 func GetUserByID(userID int) (User, error) {
 	statement := "SELECT * FROM Users WHERE User_ID = ? AND Is_Active = 1"

@@ -45,14 +45,19 @@ export async function renderHome() {
     const data = await Data.homeData();
 
     document.getElementById("username").innerText = data.username;
-    document.getElementById("sidebar-links").innerHTML = `
+    let users = document.getElementById("sidebar-links");
+    for (let i = 0; i < data.displayedUsers.length; i++) {
+        users.innerHTML += `
             <a class="sidebar-link">
                 <div class="user-avatar">
                     JD
                     <div class="online-status"></div>
                 </div>
-                mothman
+                ${data.displayedUsers[i].Username}
             </a>`;
+    }
+    
+    
 
     let postlist = document.getElementById("posts-list");
     postlist.innerHTML = `

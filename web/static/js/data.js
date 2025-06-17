@@ -43,6 +43,7 @@ export async function createComment(postID, commentText) {
     });
 }
 
+
 export async function postInformationByID(postID) {
     const res = await fetch('/post');
     const data = await res.json();

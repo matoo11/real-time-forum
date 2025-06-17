@@ -82,9 +82,15 @@ func HomeHandler(w http.ResponseWriter, r *http.Request) {
 			ErrorPage(w, http.StatusNotFound)
 			return
 		}
+		displayedUsers, err := dbConn.GetAllUsers()
+		if err != nil {
+			fmt.Println("fuck")
+			return
+		}
 		data := dbConn.Data{
 			Username:       LoggedInUsername,
 			DisplayedPosts: displayedPosts,
+			DisplayedUsers: displayedUsers,
 		}
 		fmt.Println("home")
 
