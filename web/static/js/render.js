@@ -46,6 +46,7 @@ export async function renderHome() {
 
     document.getElementById("username").innerText = data.username;
     let users = document.getElementById("sidebar-links");
+    users.innerHTML = "";
     for (let i = 0; i < data.displayedUsers.length; i++) {
         users.innerHTML += `
             <a class="sidebar-link">
