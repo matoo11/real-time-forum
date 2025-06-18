@@ -49,12 +49,12 @@ export async function renderHome() {
     users.innerHTML = "";
     for (let i = 0; i < data.displayedUsers.length; i++) {
         users.innerHTML += `
-            <a class="sidebar-link">
+            <a href="#" class="sidebar-link" id="user-${data.displayedUsers[i].userID}">
                 <div class="user-avatar">
                     JD
                     <div class="online-status"></div>
                 </div>
-                ${data.displayedUsers[i].Username}
+                ${data.displayedUsers[i].username}
             </a>`;
     }
     

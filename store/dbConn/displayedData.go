@@ -14,9 +14,12 @@ type Data struct {
 }
 
 type DisplayedUsers struct {
-	UserID                        int
-	Username, FirstName, LastName string
+	UserID    int    `json:"userID"`
+	Username  string `json:"username"`
+	FirstName string `json:"firstName"`
+	LastName  string `json:"lastName"`
 }
+
 
 type DisplayedPost struct {
 	PostID           int                `json:"postID"`
