@@ -12,7 +12,7 @@ document.addEventListener('DOMContentLoaded', () => {
 export function renderPage() {
     auth.authCookie().then(async result => {
         if (result === true) {
-            console.log('here')
+            // console.log('here')
             document.head.innerHTML = `
                 <meta charset="UTF-8">
             <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -49,7 +49,7 @@ export async function renderHome() {
     users.innerHTML = "";
     for (let i = 0; i < data.displayedUsers.length; i++) {
         users.innerHTML += `
-            <a href="#" class="sidebar-link" id="user-${data.displayedUsers[i].userID}">
+            <a class="sidebar-link" id="user-${data.displayedUsers[i].userID}">
                 <div class="user-avatar">
                     JD
                     <div class="online-status"></div>

@@ -67,7 +67,7 @@ func SessionHandler(w http.ResponseWriter, r *http.Request, userID int) {
 		}
 		SetSessionCookie(w, sessionID)
 	}
-	http.Redirect(w, r, "/home", http.StatusFound)
+	// http.Redirect(w, r, "/home", http.StatusFound)
 }
 
 func SetSessionCookie(w http.ResponseWriter, sessionID string) {

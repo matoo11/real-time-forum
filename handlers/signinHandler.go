@@ -1,6 +1,7 @@
 package handlers
 
 import (
+	"fmt"
 	"forum/store/dbConn"
 	"net/http"
 	"strings"
@@ -28,6 +29,7 @@ func SigninHandler(w http.ResponseWriter, r *http.Request, data Login) {
 		user, err := dbConn.VerifyUserPassword(username, password)
 		if err != nil {
 			feedBack := "wrong username or password"
+			fmt.Println((feedBack))
 			RenderSigninFeedback(w, feedBack)
 			return
 		}
@@ -75,5 +77,6 @@ func RenderSigninFeedback(w http.ResponseWriter, feedback string) {
 	}{
 		Feedback: feedback,
 	}
-	RenderTemplate(w, templates["signin"], signUpFeedback)
+	// RenderTemplate(w, templates["signin"], signUpFeedback)
+	jsonEncode(w, signUpFeedback)
 }

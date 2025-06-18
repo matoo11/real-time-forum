@@ -32,7 +32,7 @@ func MainHandler(w http.ResponseWriter, r *http.Request) {
 		fmt.Println("test")
 		jsHandler(w)
 	case "/login":
-		fmt.Println("routes")
+		// fmt.Println("routes")
 		loginHandler(w, r)
 	case "/signup":
 		signUpHandlerJs(w, r)

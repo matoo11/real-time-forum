@@ -1,14 +1,14 @@
 
 
 export function openChat(id, isOpen = false) {
-    console.log('clicked2')
+    // console.log('clicked2')
     const popupChatTrigger = document.getElementById(id);
     const popupChatWindow = document.getElementById('popupChatWindow');
     const popupMessageInput = document.getElementById('popupMessageInput');
 
-    console.log(isOpen)
+    // console.log(isOpen)
     isOpen = !isOpen;
-    console.log(isOpen)
+    // console.log(isOpen)
     if (isOpen) {
 
         // Get JD

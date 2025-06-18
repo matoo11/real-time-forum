@@ -19,7 +19,7 @@ func CreateCommentHandler(w http.ResponseWriter, r *http.Request) {
 	if err != nil {
 		LoggedInUserID = 0
 		// LoggedInUsername = ""
-		http.Redirect(w, r, "/", http.StatusFound)
+		// http.Redirect(w, r, "/", http.StatusFound)
 		return
 	} else {
 
@@ -64,7 +64,7 @@ func CreateCommentHandler(w http.ResponseWriter, r *http.Request) {
 		ErrorPage(w, http.StatusInternalServerError)
 		return
 	}
-	http.Redirect(w, r, "/home", http.StatusFound)
+	// http.Redirect(w, r, "/home", http.StatusFound)
 }
 
 func CommentLikeDislikeHandler(w http.ResponseWriter, r *http.Request, actionType string) {
@@ -129,7 +129,7 @@ func CommentLikeDislikeHandler(w http.ResponseWriter, r *http.Request, actionTyp
 		return
 	}
 
-	http.Redirect(w, r, "/home", http.StatusFound)
+	// http.Redirect(w, r, "/home", http.StatusFound)
 }
 
 func CommentLikeHandler(w http.ResponseWriter, r *http.Request) {

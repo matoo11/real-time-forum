@@ -15,7 +15,7 @@ export async function login(username, password) {
         username: username,
         password: password
     }
-    await fetch('/login', {
+    let res = await fetch('/login', {
         method: 'POST',
         headers: {
             'Content-Type': 'application/json'
@@ -23,6 +23,14 @@ export async function login(username, password) {
         keepalive: true,
         body: JSON.stringify(loginData),
     });
+    try {
+
+        const feedBack = await res.json();
+        console.log(feedBack)
+        document.getElementById('test').innerHTML = `${feedBack.Feedback}`
+    } catch (error) {
+        console.log("success login")
+    }
     render.renderPage();
 
 }

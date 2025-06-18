@@ -65,9 +65,9 @@ export async function postLikes(action, postID) {
     const data = {
         postID: postID
     }
-    console.log(action)
+    // console.log(action)
     if (action.startsWith('post_like-')) {
-        console.log('hghghg')
+        // console.log('hghghg')
         await fetch('/api/post_like', {
             method: 'POST',
             headers: {
@@ -95,8 +95,8 @@ export async function commentLikes(action, postID, commentID) {
         commentID: commentID
     }
     if (action.startsWith('comment_like-')) {
-        console.log(action)
-        console.log('hghghg')
+        // console.log(action)
+        // console.log('hghghg')
         await fetch('/api/comment_like', {
             method: 'POST',
             headers: {

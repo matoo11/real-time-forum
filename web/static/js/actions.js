@@ -79,9 +79,9 @@ document.addEventListener('DOMContentLoaded', () => {
         } else if (e.target.id === 'signinb') {
             location.reload();
         } else if (e.target.id.startsWith("user-")) {
-            console.log('clicked')
+            // console.log('clicked')
             chat.openChat(e.target.id, isOpen)
-            isOpen = !isOpen
+            // isOpen = !isOpen
         } else {
             chat.closeChat(e.target)
             isOpen = false;
