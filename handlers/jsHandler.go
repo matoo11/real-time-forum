@@ -42,6 +42,8 @@ func signUpHandlerJs(w http.ResponseWriter, r *http.Request) {
 func jsonDecode(w http.ResponseWriter, r *http.Request, data interface{}) {
 	err := json.NewDecoder(r.Body).Decode(&data)
 	if err != nil {
+		fmt.Println("here")
+		fmt.Println(err)
 		http.Error(w, "Invalid JSON", http.StatusBadRequest)
 		return
 	}

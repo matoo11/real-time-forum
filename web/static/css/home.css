@@ -36,6 +36,10 @@ body {
     display: none;
 }
 
+#error {
+    display: none;
+}
+
 
 .shape {
     position: absolute;

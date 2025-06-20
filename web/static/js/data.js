@@ -4,7 +4,7 @@ export async function getMessage() {
     try {
         const res = await fetch(`/test`);
         const data = await res.json();
-        console.log(data)
+        // console.log(data)
         document.getElementById('test').innerText = `${data.text}`;
     } catch (err) {
         console.error('Error:', err);

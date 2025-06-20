@@ -55,6 +55,10 @@ body {
     display: none;
 }
 
+#error {
+    display: none;
+}
+
 /* Background elements */
 .background {
     position: fixed;
@@ -168,6 +172,7 @@ h3 {
 }
 
 .feedback.error {
+    display: none;
     padding: 12px;
     background-color: rgba(239, 68, 68, 0.1);
     border-left: 4px solid #ef4444;

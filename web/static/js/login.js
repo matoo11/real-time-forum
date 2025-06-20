@@ -23,14 +23,17 @@ export async function login(username, password) {
         keepalive: true,
         body: JSON.stringify(loginData),
     });
-    try {
 
+    if (!res.ok) {
         const feedBack = await res.json();
+        const hrar = document.getElementById('test');
+        hrar.style.display = 'block';
+        hrar.innerHTML = `${feedBack.Feedback}`
+
+
         console.log(feedBack)
-        document.getElementById('test').innerHTML = `${feedBack.Feedback}`
-    } catch (error) {
-        console.log("success login")
     }
+
     render.renderPage();
 
 }
@@ -44,8 +47,8 @@ signupForm.onsubmit = (e) => {
     const lastName = signupForm.lastName.value;
     const password = signupForm.password.value;
     const confirmPassword = signupForm.confirmPassword.value;
-    const dateOfBirth = signupForm.dateOfBirth.value;
-    
+    const dateOfBirth = new Date(signupForm.dateOfBirth.value).toISOString();
+
     signup(username, email, firstName, lastName, password, confirmPassword, dateOfBirth);
 };
 
@@ -59,8 +62,8 @@ export async function signup(username, email, firstName, lastName, password, con
         confirmPassword: confirmPassword,
         dateOfBirth: dateOfBirth
     }
-    
-    await fetch('/signup', {
+
+    let res = await fetch('/signup', {
         method: 'POST',
         headers: {
             'Content-Type': 'application/json'
@@ -68,5 +71,16 @@ export async function signup(username, email, firstName, lastName, password, con
         keepalive: true,
         body: JSON.stringify(signupData),
     });
+    // console.log(await res.text())
+    if (!res.ok) {
+        const feedBack = await res.json();
+        const hrar = document.getElementById('signupFeedback');
+        hrar.style.display = 'block';
+        hrar.innerHTML = `${feedBack.Feedback}`
+
+
+        console.log(feedBack)
+    }
+
     render.renderPage();
 }

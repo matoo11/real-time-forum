@@ -30,6 +30,7 @@ func SigninHandler(w http.ResponseWriter, r *http.Request, data Login) {
 		if err != nil {
 			feedBack := "wrong username or password"
 			fmt.Println((feedBack))
+			w.WriteHeader(http.StatusBadRequest)
 			RenderSigninFeedback(w, feedBack)
 			return
 		}
