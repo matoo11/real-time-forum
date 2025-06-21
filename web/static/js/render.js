@@ -1,12 +1,13 @@
 import * as Data from './data.js';
 import * as auth from './auth.js';
 import './chat.js';
+import * as ws from './websocket.js';
 
 // Data.getMessage();
 document.addEventListener('DOMContentLoaded', () => {
-    
     renderPage();
 })
+
 
 
 export function renderPage() {
@@ -20,6 +21,8 @@ export function renderPage() {
             <link href="https://maxcdn.bootstrapcdn.com/font-awesome/4.3.0/css/font-awesome.min.css" rel="stylesheet">
             <link rel="stylesheet" href="../static/css/home.css">
             `;
+            // ws.WebSocket();
+            ws.initWebSocket();
             await renderHome();
 
         } else {

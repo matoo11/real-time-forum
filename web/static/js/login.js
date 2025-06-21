@@ -90,5 +90,5 @@ export async function signup(username, email, firstName, lastName, password, con
         }, 1000);
     }
 
-    render.renderPage();
+    // render.renderPage();
 }

@@ -53,6 +53,8 @@ func MainHandler(w http.ResponseWriter, r *http.Request) {
 		CommentLikeHandler(w, r)
 	case "/api/comment_dislike":
 		CommentDislikeHandler(w, r)
+	case "/api/ws":
+		WebsocketHandler(w, r)
 	case "/signout":
 		SignoutHandler(w, r)
 	default:
