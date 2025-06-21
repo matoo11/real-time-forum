@@ -72,14 +72,22 @@ export async function signup(username, email, firstName, lastName, password, con
         body: JSON.stringify(signupData),
     });
     // console.log(await res.text())
+    const hrar = document.getElementById('signupFeedback');
     if (!res.ok) {
         const feedBack = await res.json();
-        const hrar = document.getElementById('signupFeedback');
         hrar.style.display = 'block';
         hrar.innerHTML = `${feedBack.Feedback}`
 
 
         console.log(feedBack)
+    } else {
+        const hrar2 = document.getElementById('signupFeedbackSuccess');
+        hrar.style.display = 'none';
+        hrar2.style.display = 'block';
+        hrar2.innerHTML = `success`
+        setTimeout(() => {
+            location.reload();
+        }, 1000);
     }
 
     render.renderPage();

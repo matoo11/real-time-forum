@@ -182,6 +182,7 @@ h3 {
 }
 
 .feedback.success {
+    display: none;
     padding: 12px;
     background-color: rgba(34, 197, 94, 0.1);
     border-left: 4px solid #22c55e;
