@@ -1,18 +1,19 @@
 package handlers
 
 import (
+	"fmt"
 	"forum/store/dbConn"
 	"log"
 	"net/http"
+	"strconv"
 	"sync"
 
 	"github.com/gorilla/websocket"
 )
 
 type Response struct {
-	Type        string `json:"type"`
-	UserID      int    `json:"userID"`
-	OnlineUsers []int  `json:"onlineUsers"`
+	Type string      `json:"type"`
+	Data interface{} `json:"data"`
 }
 
 var upgrader = websocket.Upgrader{
@@ -57,36 +58,60 @@ func WebsocketHandler(w http.ResponseWriter, r *http.Request) {
 
 		switch msg.Type {
 		case "chat":
+			if dataMap, ok := msg.Data.(map[string]interface{}); ok {
+
+				message, ok1 := dataMap["message"].(string)
+				sentom, ok2 := dataMap["sento"].(string)
+				fmt.Println("sento: " + sentom)
+				if ok1 && ok2 {
+					sento, err := strconv.Atoi(sentom)
+					if err != nil {
+						fmt.Println("sendchat error")
+						return
+					}
+					sendChatMessage(LoggedInUserID, sento, message)
+				} else {
+					log.Println("Invalid type in WebSocket message")
+				}
+			}
 
 		case "onlineUsers":
 
 		}
 
-		log.Printf("Received: %+v", msg)
-
-		// var onlineUsers []int
-		// clients.Range(func(key, value interface{}) bool {
-		// 	onlineUsers = append(onlineUsers, key.(int))
-		// 	return true
-		// })
-		// // Echo back
-		// response := Response{
-		// 	Type:        "test",
-		// 	UserID:      20,
-		// 	OnlineUsers: onlineUsers,
-		// }
-
-		// if err := conn.WriteJSON(response); err != nil {
-		// 	log.Printf("Write error: %v", err)
-		// 	break
-		// }
+		log.Printf("Received: %+v", msg.Data)
 
 	}
 
 	log.Println("Client disconnected")
 	clients.Delete(LoggedInUserID)
 	updateOnlineUsers()
-	//update online function
+
+}
+
+func sendChatMessage(owner int, sento int, message string) {
+
+	sentoConn := GetClientConn(sento)
+	if sentoConn == nil {
+		fmt.Println("the user is not online")
+		conn := GetClientConn(owner)
+		if conn == nil {
+			fmt.Println("fuck error")
+			return
+		}
+		response := Response {
+			Type: "chat",
+			Data: "user is not online",
+		}
+		conn.WriteJSON(response)
+		return
+	}
+	response := Response{
+		Type: "chat",
+		Data: message,
+	}
+	sentoConn.WriteJSON(response)
+
 }
 
 func updateOnlineUsers() {
@@ -98,9 +123,8 @@ func updateOnlineUsers() {
 		return true
 	})
 	response := Response{
-		Type:        "test",
-		UserID:      20,
-		OnlineUsers: onlineUsers,
+		Type: "onlineUsers",
+		Data: onlineUsers,
 	}
 	BroadCast(response)
 
@@ -115,4 +139,16 @@ func BroadCast(response interface{}) {
 		}
 		return true
 	})
+}
+
+func GetClientConn(id int) *websocket.Conn {
+	value, ok := clients.Load(id)
+	if !ok {
+		return nil
+	}
+	conn, ok := value.(*websocket.Conn)
+	if !ok {
+		return nil
+	}
+	return conn
 }
