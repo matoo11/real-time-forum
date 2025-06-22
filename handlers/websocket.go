@@ -10,8 +10,9 @@ import (
 )
 
 type Response struct {
-	Type   string `json:"type"`
-	UserID int    `json:"userID"`
+	Type        string `json:"type"`
+	UserID      int    `json:"userID"`
+	OnlineUsers []int  `json:"onlineUsers"`
 }
 
 var upgrader = websocket.Upgrader{
@@ -46,6 +47,7 @@ func WebsocketHandler(w http.ResponseWriter, r *http.Request) {
 	log.Println("Client connected")
 
 	for {
+		updateOnlineUsers()
 		var msg Response
 		err := conn.ReadJSON(&msg)
 		if err != nil {
@@ -62,19 +64,55 @@ func WebsocketHandler(w http.ResponseWriter, r *http.Request) {
 
 		log.Printf("Received: %+v", msg)
 
-		// Echo back
-		response := Response{
-			Type:   "test",
-			UserID: 20,
-		}
+		// var onlineUsers []int
+		// clients.Range(func(key, value interface{}) bool {
+		// 	onlineUsers = append(onlineUsers, key.(int))
+		// 	return true
+		// })
+		// // Echo back
+		// response := Response{
+		// 	Type:        "test",
+		// 	UserID:      20,
+		// 	OnlineUsers: onlineUsers,
+		// }
 
-		if err := conn.WriteJSON(response); err != nil {
-			log.Printf("Write error: %v", err)
-			break
-		}
+		// if err := conn.WriteJSON(response); err != nil {
+		// 	log.Printf("Write error: %v", err)
+		// 	break
+		// }
+
 	}
 
 	log.Println("Client disconnected")
 	clients.Delete(LoggedInUserID)
+	updateOnlineUsers()
 	//update online function
+}
+
+func updateOnlineUsers() {
+	var onlineUsers []int
+	clients.Range(func(key, value interface{}) bool {
+
+		onlineUsers = append(onlineUsers, key.(int))
+
+		return true
+	})
+	response := Response{
+		Type:        "test",
+		UserID:      20,
+		OnlineUsers: onlineUsers,
+	}
+	BroadCast(response)
+
+}
+
+func BroadCast(response interface{}) {
+	clients.Range(func(key, value interface{}) bool {
+		conn, ok := value.(*websocket.Conn)
+
+		if ok {
+			conn.WriteJSON(response)
+		}
+		return true
+	})
 }

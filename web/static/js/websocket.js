@@ -1,4 +1,4 @@
-
+import * as render from './render.js';
 
 export function initWebSocket() {
     console.log('fuck')
@@ -12,6 +12,8 @@ export function initWebSocket() {
         const msg = JSON.parse(event.data);
         
         if (msg.type === 'test') {
+            render.renderOnlineUsers(msg.onlineUsers)
+            console.log(msg.onlineUsers)
             console.log('here')
             console.log('Chat:', msg.userID);
         } else if (msg.type === 'orders') {
@@ -29,7 +31,7 @@ export function initWebSocket() {
     
     // Usage
     setTimeout(() => {
-        sendMessage('chat', 'Hello!');
-        sendMessage('orders', {action: 'get_status'});
+        // sendMessage('chat', 'Hello!');
+        // sendMessage('orders', {action: 'get_status'});
     }, 1000);
 }

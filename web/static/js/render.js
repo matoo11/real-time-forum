@@ -39,24 +39,35 @@ export function renderSignUp() {
     document.getElementById('signin').style.display = 'none';
 }
 
-export async function renderHome() {
-
+export async function renderOnlineUsers(onlineUsers) {
     const data = await Data.homeData();
 
     document.getElementById("username").innerText = data.username;
     let users = document.getElementById("sidebar-links");
     users.innerHTML = "";
     for (let i = 0; i < data.displayedUsers.length; i++) {
+        // let isOnline = data.displayedUsers[i].userID.includes(onlineUsers)
+        let isOnline = onlineUsers.includes(data.displayedUsers[i].userID);
+        let online = ``;
+        if (isOnline) {
+            online = `<div class="online-status"></div>`;
+        }
         users.innerHTML += `
             <a class="sidebar-link" id="user-${data.displayedUsers[i].userID}">
                 <div class="user-avatar">
                     JD
-                    <div class="online-status"></div>
+                    ${online}
                 </div>
                 ${data.displayedUsers[i].username}
             </a>`;
     }
-    
+}
+
+export async function renderHome() {
+
+    const data = await Data.homeData();
+
+
     
 
     let postlist = document.getElementById("posts-list");
