@@ -84,7 +84,7 @@ func WebsocketHandler(w http.ResponseWriter, r *http.Request) {
 						fmt.Println("sendchat error")
 						return
 					}
-
+					
 					sendChatMessage(LoggedInUserID, LoggedInUsername, sento, message)
 				} else {
 					log.Println("Invalid type in WebSocket message")
@@ -132,6 +132,13 @@ func sendChatMessage(owner int, ownerUsername string, sento int, message string)
 		SenderID:         owner,
 		SenderUsername: ownerUsername,
 	}
+	dbchat := dbConn.Chat{
+		SenderID: chat.SenderID,
+		ReceiverID: chat.RecieverID,
+		MessageText: chat.Message,
+		CreatedByID: chat.SenderID,
+	}
+	dbConn.CreateChatMessage(dbchat)
 	response := Response{
 		Type: "chat",
 		Data: chat,

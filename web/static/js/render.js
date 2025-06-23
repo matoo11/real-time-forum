@@ -89,7 +89,7 @@ export async function renderHome() {
                 </div>
                 <button type="submit" class="post-submit">Post</button>
             </form>`;
-    for (let i = 0; i < data.displayedPosts.length; i++) {
+    for (let i = 0; i < data.displayedPosts?.length; i++) {
         let d = data.displayedPosts[i];
         // console.log(data.displayedPosts)
 

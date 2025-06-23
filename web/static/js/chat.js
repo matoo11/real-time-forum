@@ -1,7 +1,8 @@
 import * as ws from './websocket.js';
 import * as notification from './notification.js';
+import * as data from './data.js';
 
-export function openChat(id, isOpen = false) {
+export async function openChat(id, isOpen = false) {
     // console.log('clicked2')
     const popupChatTrigger = document.getElementById(id);
     const popupChatWindow = document.getElementById('popupChatWindow');
@@ -23,12 +24,17 @@ export function openChat(id, isOpen = false) {
         document.querySelector('#popupChatWindow h3').textContent = username;
         document.querySelector('#popupChatWindow h3').dataset.id = id.replace('user-', '');
 
+        
         // addMessage('System', 'Chat is ready!', 'Just now', 'sa');
 
         popupChatTrigger.classList.add('popup-active');
         popupChatWindow.classList.add('popup-active');
         popupMessageInput.focus();
-
+        const messages = await data.getChatMessages(id.replace('user-', ''));
+        for (let i = 0; i < messages?.length; i++) {
+            console.log(messages[i].senderUsername)
+            addMessage(messages[i].senderUsername, messages[i].message, 'just now', 'av', messages[i].recieverID)
+        }
         scrollToBottom();
     } else {
         popupChatTrigger.classList.remove('popup-active');
@@ -119,7 +125,7 @@ document.addEventListener('DOMContentLoaded', function () {
 export function addMessage(username, content, timestamp, avatar = null, toID) {
     const chatDiv = document.getElementById('popupChatWindow');
     if (!chatDiv.classList.contains('popup-active')) {
-        notification.showNotification(username,content,"hrar","av");
+        notification.showNotification(username ,content,"hrar","av");
         return;
     }
     const messageDiv = document.createElement('div');

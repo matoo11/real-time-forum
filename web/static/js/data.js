@@ -122,8 +122,24 @@ export async function homeData() {
     if (!authentication) return;
     const res = await fetch('/post');
     const data = await res.json();
-
+    // console.log(data)
     return data;
 
 }
 
+export async function getChatMessages(toID) {
+    const dataa = {
+        toID: toID
+    }
+    const res = await fetch('/api/chatMessages', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json'
+        },
+        keepalive: true,
+        body: JSON.stringify(dataa),
+    });
+    const data = await res.json();
+    console.log(data)
+    return data;
+}

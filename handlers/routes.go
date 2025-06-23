@@ -55,6 +55,8 @@ func MainHandler(w http.ResponseWriter, r *http.Request) {
 		CommentDislikeHandler(w, r)
 	case "/api/ws":
 		WebsocketHandler(w, r)
+	case "/api/chatMessages":
+		LoadMessagesFromDatabase(w, r)
 	case "/signout":
 		SignoutHandler(w, r)
 	default:
