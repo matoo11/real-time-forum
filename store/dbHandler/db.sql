@@ -212,3 +212,23 @@ VALUES
 ('General', 1, CURRENT_TIMESTAMP, 1, CURRENT_TIMESTAMP),
 ('Gaming', 1, CURRENT_TIMESTAMP, 1, CURRENT_TIMESTAMP),
 ('Sport', 1, CURRENT_TIMESTAMP, 1, CURRENT_TIMESTAMP);
+
+
+
+
+CREATE TABLE Chats
+(
+  ChatID         INTEGER NOT NULL,
+  SenderID       INTEGER NOT NULL,
+  ReceiverID     INTEGER NOT NULL,
+  MessageText    VARCHAR(2000) NOT NULL,
+  Sent_Time       DATETIME NOT NULL,
+  Is_Read         BOOL NOT NULL DEFAULT FALSE,
+  Created_By_ID      INTEGER  NOT NULL,
+  Creation_Time      DATETIME NOT NULL,
+  IsOnline          BOOL     NOT NULL DEFAULT TRUE,
+  PRIMARY KEY (ChatID AUTOINCREMENT),
+  FOREIGN KEY (SenderID) REFERENCES Users (User_ID),
+  FOREIGN KEY (ReceiverID) REFERENCES Users (User_ID),
+  CHECK (length(MessageText) <= 2000)
+);
