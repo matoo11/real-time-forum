@@ -20,7 +20,7 @@ export function openChat(id, isOpen = false) {
         clone.querySelector('.user-avatar')?.remove();
         const username = clone.textContent.trim();
         document.querySelector('#popupChatWindow h3').textContent = username;
-        document.querySelector('#popupChatWindow h3').dataset.value = id.replace('user-', '');
+        document.querySelector('#popupChatWindow h3').dataset.id = id.replace('user-', '');
 
         // addMessage('System', 'Chat is ready!', 'Just now', 'sa');
 
@@ -115,7 +115,11 @@ document.addEventListener('DOMContentLoaded', function () {
 });
 
 // Add message function - use this to add messages dynamically
-export function addMessage(username, content, timestamp, avatar = null, isCurrentUser = false) {
+export function addMessage(username, content, timestamp, avatar = null, toID) {
+    const chatDiv = document.getElementById('popupChatWindow');
+    if (!chatDiv.classList.contains('popup-active')) {
+        return;
+    }
     const messageDiv = document.createElement('div');
     const popupChatMessages = document.getElementById('popupChatMessages');
     messageDiv.className = 'popup-message-item';
@@ -177,7 +181,7 @@ function sendMessage() {
         addMessage(username, message, 'Just now', 'sa');
         const data = {
             message: message,
-            sento: document.querySelector('#popupChatWindow h3').dataset.value
+            sento: document.querySelector('#popupChatWindow h3').dataset.id
         }
         ws.sendMessage('chat', data)
         popupMessageInput.value = '';

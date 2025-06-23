@@ -19,8 +19,14 @@ export function initWebSocket() {
             console.log(msg.data)
         } else if (msg.type === 'chat') {
             const username = document.querySelector('#popupChatWindow h3').textContent
-            const message = msg.data;
-            chat.addMessage(username, message, 'Just now', 'sa');
+            const message = msg.data.message;
+            const openedID = document.querySelector('#popupChatWindow h3').dataset.id
+            console.log("opened: " + openedID)
+            console.log(openedID === String(msg.data.senderID))
+            if (openedID === String(msg.data.senderID)) {
+                console.log('worked')
+                chat.addMessage(username, message, 'Just now', 'sa');
+            }
             
 
         } else {

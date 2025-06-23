@@ -16,6 +16,12 @@ type Response struct {
 	Data interface{} `json:"data"`
 }
 
+type ChatData struct {
+	Message    string `json:"message"`
+	RecieverID int    `json:"recieverID"`
+	SenderID   int    `json:"senderID"`
+}
+
 var upgrader = websocket.Upgrader{
 	CheckOrigin: func(r *http.Request) bool {
 		return true
@@ -74,9 +80,6 @@ func WebsocketHandler(w http.ResponseWriter, r *http.Request) {
 					log.Println("Invalid type in WebSocket message")
 				}
 			}
-
-		case "onlineUsers":
-
 		}
 
 		log.Printf("Received: %+v", msg.Data)
@@ -89,6 +92,9 @@ func WebsocketHandler(w http.ResponseWriter, r *http.Request) {
 
 }
 
+//TODO write a func retrieve the messages from the database
+//then load it into the chat 
+
 func sendChatMessage(owner int, sento int, message string) {
 
 	sentoConn := GetClientConn(sento)
@@ -99,17 +105,27 @@ func sendChatMessage(owner int, sento int, message string) {
 			fmt.Println("fuck error")
 			return
 		}
-		response := Response {
+
+		chat := ChatData{
+			Message: "user is not online",
+		}
+		response := Response{
 			Type: "chat",
-			Data: "user is not online",
+			Data: chat,
 		}
 		conn.WriteJSON(response)
 		return
 	}
+	chat := ChatData{
+		Message: message,
+		RecieverID: sento,
+		SenderID: owner,
+	}
 	response := Response{
 		Type: "chat",
-		Data: message,
+		Data: chat,
 	}
+	//add to the database function
 	sentoConn.WriteJSON(response)
 
 }
