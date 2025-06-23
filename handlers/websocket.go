@@ -17,9 +17,11 @@ type Response struct {
 }
 
 type ChatData struct {
-	Message    string `json:"message"`
-	RecieverID int    `json:"recieverID"`
-	SenderID   int    `json:"senderID"`
+	Message          string `json:"message"`
+	RecieverID       int    `json:"recieverID"`
+	SenderID         int    `json:"senderID"`
+	SenderUsername   string `json:"senderUsername"`
+	RecieverUsername string `json:"recieverUsername"`
 }
 
 var upgrader = websocket.Upgrader{
@@ -33,7 +35,7 @@ var clients sync.Map
 func WebsocketHandler(w http.ResponseWriter, r *http.Request) {
 
 	var LoggedInUserID int
-
+	var LoggedInUsername string
 	session, err := dbConn.GetSessionFromCookie(r)
 	if err != nil {
 
@@ -41,6 +43,13 @@ func WebsocketHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	} else {
 		LoggedInUserID = session.UserID
+		User, err := dbConn.GetUserByID(LoggedInUserID)
+		if err != nil {
+			fmt.Println("super fuck error")
+			return
+		}
+		LoggedInUsername = User.Username
+
 	}
 
 	conn, err := upgrader.Upgrade(w, r, nil)
@@ -75,7 +84,8 @@ func WebsocketHandler(w http.ResponseWriter, r *http.Request) {
 						fmt.Println("sendchat error")
 						return
 					}
-					sendChatMessage(LoggedInUserID, sento, message)
+
+					sendChatMessage(LoggedInUserID, LoggedInUsername, sento, message)
 				} else {
 					log.Println("Invalid type in WebSocket message")
 				}
@@ -93,9 +103,9 @@ func WebsocketHandler(w http.ResponseWriter, r *http.Request) {
 }
 
 //TODO write a func retrieve the messages from the database
-//then load it into the chat 
+//then load it into the chat
 
-func sendChatMessage(owner int, sento int, message string) {
+func sendChatMessage(owner int, ownerUsername string, sento int, message string) {
 
 	sentoConn := GetClientConn(sento)
 	if sentoConn == nil {
@@ -117,9 +127,10 @@ func sendChatMessage(owner int, sento int, message string) {
 		return
 	}
 	chat := ChatData{
-		Message: message,
-		RecieverID: sento,
-		SenderID: owner,
+		Message:          message,
+		RecieverID:       sento,
+		SenderID:         owner,
+		SenderUsername: ownerUsername,
 	}
 	response := Response{
 		Type: "chat",

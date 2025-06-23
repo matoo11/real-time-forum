@@ -1,4 +1,5 @@
 import * as ws from './websocket.js';
+import * as notification from './notification.js';
 
 export function openChat(id, isOpen = false) {
     // console.log('clicked2')
@@ -118,6 +119,7 @@ document.addEventListener('DOMContentLoaded', function () {
 export function addMessage(username, content, timestamp, avatar = null, toID) {
     const chatDiv = document.getElementById('popupChatWindow');
     if (!chatDiv.classList.contains('popup-active')) {
+        notification.showNotification(username,content,"hrar","av");
         return;
     }
     const messageDiv = document.createElement('div');

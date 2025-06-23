@@ -1,5 +1,6 @@
 import * as render from './render.js';
 import * as chat from './chat.js';
+import * as notification from './notification.js';
 
 let ws;
 
@@ -26,6 +27,8 @@ export function initWebSocket() {
             if (openedID === String(msg.data.senderID)) {
                 console.log('worked')
                 chat.addMessage(username, message, 'Just now', 'sa');
+            } else {
+                notification.showNotification(msg.data.senderUsername, message, "catigorie")
             }
             
 
