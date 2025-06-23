@@ -1,7 +1,7 @@
 import * as data from './data.js'
 import * as render from './render.js'
 import * as chat from './chat.js'
-console.log(data.postInformationByID())
+// console.log(data.postInformationByID())
 
 document.addEventListener('DOMContentLoaded', () => {
     document.addEventListener('submit', async (e) => {

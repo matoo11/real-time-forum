@@ -1,12 +1,13 @@
 import * as Data from './data.js';
 import * as auth from './auth.js';
 import './chat.js';
+import * as ws from './websocket.js';
 
-Data.getMessage();
+// Data.getMessage();
 document.addEventListener('DOMContentLoaded', () => {
-    
     renderPage();
 })
+
 
 
 export function renderPage() {
@@ -20,15 +21,13 @@ export function renderPage() {
             <link href="https://maxcdn.bootstrapcdn.com/font-awesome/4.3.0/css/font-awesome.min.css" rel="stylesheet">
             <link rel="stylesheet" href="../static/css/home.css">
             `;
+            // ws.WebSocket();
+            ws.initWebSocket();
             await renderHome();
 
         } else {
             document.head.innerHTML = `
             <title>Login Form</title>
-                
-            <link rel="preconnect" href="https://fonts.gstatic.com">
-            <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
-            <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;500;600&display=swap" rel="stylesheet">
             <link href="../static/css/style.css" rel="stylesheet">
             `;
         }
@@ -40,24 +39,35 @@ export function renderSignUp() {
     document.getElementById('signin').style.display = 'none';
 }
 
-export async function renderHome() {
-
+export async function renderOnlineUsers(onlineUsers) {
     const data = await Data.homeData();
 
     document.getElementById("username").innerText = data.username;
     let users = document.getElementById("sidebar-links");
     users.innerHTML = "";
     for (let i = 0; i < data.displayedUsers.length; i++) {
+        // let isOnline = data.displayedUsers[i].userID.includes(onlineUsers)
+        let isOnline = onlineUsers.includes(data.displayedUsers[i].userID);
+        let online = ``;
+        if (isOnline) {
+            online = `<div class="online-status"></div>`;
+        }
         users.innerHTML += `
             <a class="sidebar-link" id="user-${data.displayedUsers[i].userID}">
                 <div class="user-avatar">
                     JD
-                    <div class="online-status"></div>
+                    ${online}
                 </div>
                 ${data.displayedUsers[i].username}
             </a>`;
     }
-    
+}
+
+export async function renderHome() {
+
+    const data = await Data.homeData();
+
+
     
 
     let postlist = document.getElementById("posts-list");

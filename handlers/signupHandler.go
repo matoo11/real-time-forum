@@ -28,29 +28,31 @@ func SignupHandler(w http.ResponseWriter, r *http.Request, data SignupRequest) {
 		RenderTemplate(w, templates["signup"], nil)
 		return
 	}
-	
+
 	if r.Method == http.MethodPost {
 		// requestBody, err := ParseSignupRequest(r)
 		// if err != nil {
-			// 	ErrorPage(w, http.StatusBadRequest)
-			// 	return
-			// }
-			requestBody := data
-			err := VerifyUserInfo(requestBody)
-			if err != nil {
-				feedback := err.Error()
-				RenderSignupFeedback(w, feedback, "error")
-				return
-			}
-			
-			userInfo := GenerateNewValidUser(requestBody)
-			
-			if err = dbConn.CreateUser(userInfo); err != nil {
-				ErrorPage(w, http.StatusInternalServerError)
-				return
-			}
-			
-			fmt.Println("fuck sign up")
+		// 	ErrorPage(w, http.StatusBadRequest)
+		// 	return
+		// }
+		requestBody := data
+		err := VerifyUserInfo(requestBody)
+		if err != nil {
+			feedback := err.Error()
+			w.WriteHeader(http.StatusBadRequest)
+			// fmt.Println(feedback)
+			RenderSignupFeedback(w, feedback, "error")
+			return
+		}
+
+		userInfo := GenerateNewValidUser(requestBody)
+
+		if err = dbConn.CreateUser(userInfo); err != nil {
+			ErrorPage(w, http.StatusInternalServerError)
+			return
+		}
+
+		fmt.Println("fuck sign up")
 		feedback := "Registration successful!"
 		RenderSignupFeedback(w, feedback, "success")
 	} else {
@@ -115,11 +117,13 @@ func ConvertStringToDate(dateStr string) (*time.Time, error) {
 // RenderSignupFeedback - Renders the Feedback to the signup template
 func RenderSignupFeedback(w http.ResponseWriter, feedback string, feedbackType string) {
 	signUpFeedback := struct {
-		Feedback     string
-		FeedbackType string
+		Feedback     string `json:"Feedback"`
+		FeedbackType string `json:"FeedbackType"`
 	}{
 		Feedback:     feedback,
 		FeedbackType: feedbackType,
 	}
-	RenderTemplate(w, templates["signup"], signUpFeedback)
+
+	jsonEncode(w, signUpFeedback)
+	fmt.Println(feedback, feedbackType)
 }

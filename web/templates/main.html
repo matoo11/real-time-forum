@@ -33,6 +33,18 @@
         </div>
 
         <div class="main-content">
+            <div id="notificationPopup" class="notification-popup">
+                <button class="notification-close" onclick="hideNotification()">×</button>
+                <div class="notification-header">
+                    <div class="notification-avatar" id="notificationAvatar">JD</div>
+                    <div class="notification-user" id="notificationUser">Username</div>
+                    <div class="notification-time" id="notificationTime">now</div>
+                </div>
+                <div class="notification-message" id="notificationMessage">
+                    Message content goes here
+                </div>
+                
+            </div>
             <div id="chatContainer">
                 <div class="popup-chat-trigger" id="popupChatTrigger">
                     <svg viewBox="0 0 24 24">
@@ -85,7 +97,7 @@
         <form id="loginForm" method="post">
             <h3>Sign In Here</h3>
 
-            <div class="feedback">
+            <div id="signinFeedback" class="feedback">
                 <div id="test" class="feedback error"></div>
             </div>
 
@@ -112,13 +124,11 @@
             <!-- Feedback Section -->
             <!-- ---------------- -->
             <div class="feedback">
-                {{if .Feedback}}
-                {{if eq .FeedbackType "success"}}
-                <div class="feedback success">{{.Feedback}}</div>
-                {{else}}
-                <div class="feedback error">{{.Feedback}}</div>
-                {{end}}
-                {{end}}
+
+                <div id="signupFeedbackSuccess" class="feedback success"></div>
+
+                <div id="signupFeedback" class="feedback error"></div>
+
             </div>
 
             <!-- ---------------- -->
@@ -168,6 +178,15 @@
                 <a id="signinb" class="btn btn-signup">Login</a>
             </div>
         </form>
+    </div>
+
+    <div id="error">
+        <div class="welcomePage">
+            <h1>Oops! Something went wrong.</h1>
+            <p>Error Status: <strong>{{.ErrorStatus}}</strong></p>
+            <p>Error Message: <strong>{{.ErrorMsg}}</strong></p>
+            <a href="/home" class="btn">Back to Home</a>
+        </div>
     </div>
     <script type="module" src="../static/js/main.js"></script>
 </body>
