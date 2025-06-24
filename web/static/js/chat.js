@@ -24,7 +24,14 @@ export async function openChat(id, isOpen = false) {
         document.querySelector('#popupChatWindow h3').textContent = username;
         document.querySelector('#popupChatWindow h3').dataset.id = id.replace('user-', '');
 
-        
+        if (id.replace('user-', '') === document.querySelector('header').dataset.id) {
+            console.log('worked')
+            popupChatTrigger.classList.remove('popup-active');
+            popupChatWindow.classList.remove('popup-active');
+            notification.showNotification("System", "you cannot message yourself", "SY")
+            return
+        }
+
         // addMessage('System', 'Chat is ready!', 'Just now', 'sa');
 
         popupChatTrigger.classList.add('popup-active');
@@ -125,7 +132,7 @@ document.addEventListener('DOMContentLoaded', function () {
 export function addMessage(username, content, timestamp, avatar = null, toID) {
     const chatDiv = document.getElementById('popupChatWindow');
     if (!chatDiv.classList.contains('popup-active')) {
-        notification.showNotification(username ,content,"hrar","av");
+        notification.showNotification(username, content, "av");
         return;
     }
     const messageDiv = document.createElement('div');

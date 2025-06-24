@@ -28,7 +28,7 @@ export function initWebSocket() {
                 console.log('worked')
                 chat.addMessage(username, message, 'Just now', 'sa');
             } else {
-                notification.showNotification(msg.data.senderUsername, message, "catigorie")
+                notification.showNotification(msg.data.senderUsername, message)
             }
             
 

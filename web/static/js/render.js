@@ -6,13 +6,23 @@ import * as ws from './websocket.js';
 // Data.getMessage();
 document.addEventListener('DOMContentLoaded', () => {
     renderPage();
+
 })
+
 
 
 
 export function renderPage() {
     auth.authCookie().then(async result => {
-        if (result === true) {
+        if (window.location.pathname !== '/') {
+            // Do something
+            console.log('Not on the homepage');
+            document.head.innerHTML = `
+            <meta charset="UTF-8">
+            <meta name="viewport" content="width=device-width, initial-scale=1">
+            <link rel="stylesheet" href="../static/css/error.css">
+            <title>Error {{.ErrorStatus}}</title>`
+        } else if (result === true) {
             // console.log('here')
             document.head.innerHTML = `
                 <meta charset="UTF-8">
@@ -51,6 +61,8 @@ export async function renderOnlineUsers(onlineUsers) {
         let online = ``;
         if (isOnline) {
             online = `<div class="online-status"></div>`;
+        } else {
+            continue
         }
         users.innerHTML += `
             <a class="sidebar-link" id="user-${data.displayedUsers[i].userID}">
@@ -67,9 +79,8 @@ export async function renderHome() {
 
     const data = await Data.homeData();
 
-
-    
-
+    document.querySelector('.header').dataset.id = data.userID
+    console.log(data)
     let postlist = document.getElementById("posts-list");
     postlist.innerHTML = `
             <form method="post" class="post-form" id="createPost">

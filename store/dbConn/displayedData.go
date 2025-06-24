@@ -8,6 +8,7 @@ import (
 )
 
 type Data struct {
+	UserID         int              `json:"userID"`
 	Username       string           `json:"username"`
 	DisplayedPosts []DisplayedPost  `json:"displayedPosts"`
 	DisplayedUsers []DisplayedUsers `json:"displayedUsers"`
@@ -19,7 +20,6 @@ type DisplayedUsers struct {
 	FirstName string `json:"firstName"`
 	LastName  string `json:"lastName"`
 }
-
 
 type DisplayedPost struct {
 	PostID           int                `json:"postID"`

@@ -88,6 +88,7 @@ func HomeHandler(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 		data := dbConn.Data{
+			UserID: LoggedInUserID,
 			Username:       LoggedInUsername,
 			DisplayedPosts: displayedPosts,
 			DisplayedUsers: displayedUsers,

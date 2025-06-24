@@ -5,6 +5,14 @@
     box-sizing: border-box;
 }
 
+#content, #signin, #signup {
+    display: none;
+}
+
+#error {
+    display: block;
+}
+
 body {
     background-color: #0f172a;
     color: #f8fafc;
