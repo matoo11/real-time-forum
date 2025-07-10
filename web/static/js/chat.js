@@ -132,6 +132,9 @@ document.addEventListener('DOMContentLoaded', function () {
     popupMessageInput.addEventListener('keypress', function (e) {
         if (e.key === 'Enter') {
             sendMessage();
+        } else {
+            sendTypingNotification()
+
         }
     });
 
@@ -223,7 +226,7 @@ function loadNextBatch() {
             minute: '2-digit',
             hour12: true
         }).replace(', ', ' at ');
-        
+
         const Text = (text) => {
             const span = document.createElement("span");
             span.textContent = text;
@@ -294,4 +297,29 @@ export function throttle(fn, delay) {
             fn(...args);
         }
     };
+}
+
+
+function sendTypingNotification() {
+    console.log('test1');
+
+    const popupMessageInput = document.getElementById('popupMessageInput');
+    const username = document.getElementById('username').textContent;
+    const recipientId = document.querySelector('#popupChatWindow h3').dataset.id;
+
+    const data = {
+        type: 'typing',
+        username: username,
+        sento: recipientId
+    };
+    ws.sendTypingnotification('typing', data);
+}
+
+export function showTypingNotification() {
+    console.log('typing')
+    const jaffar = document.getElementById('typing')
+    jaffar.innerText = 'typing';
+     setTimeout(() => {
+      jaffar.innerText='';
+    }, 2000);
 }

@@ -33,6 +33,16 @@ export function initWebSocket() {
             }
             
 
+        } else if (msg.type === 'typing') {
+            const username = document.querySelector('#popupChatWindow h3').textContent
+            
+            const openedID = document.querySelector('#popupChatWindow h3').dataset.id
+            console.log("opened: " + openedID)
+            console.log(openedID === String(msg.data.senderID))
+            if (openedID === String(msg.data.senderID)) {
+                console.log('worked')
+                chat.showTypingNotification();
+            }
         } else {
             console.log('else')
         }
@@ -56,9 +66,14 @@ export function initWebSocket() {
     // }, 1000);
 }
 
+export function sendTypingnotification(type, data) {
+    console.log(data)
+    ws.send(JSON.stringify({ type: type, data: data }));
+}
+
 export function sendMessage(type, data) {
-    
-    // console.log('sent')
-    
+
+    console.log('sent')
+
     ws.send(JSON.stringify({ type: type, data: data }));
 }

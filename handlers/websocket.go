@@ -92,6 +92,24 @@ func WebsocketHandler(w http.ResponseWriter, r *http.Request) {
 					log.Println("Invalid type in WebSocket message")
 				}
 			}
+			case "typing":
+			
+			if dataMap, ok := msg.Data.(map[string]interface{}); ok {
+
+				sentom, ok2 := dataMap["sento"].(string)
+				fmt.Println("sento: " + sentom)
+				if ok2 {
+					sento, err := strconv.Atoi(sentom)
+					if err != nil {
+						fmt.Println("sendchat error")
+						return
+					}
+
+					sendTypingNotification(LoggedInUserID, LoggedInUsername, sento)
+				} else {
+					log.Println("Invalid type in WebSocket message")
+				}
+			}
 		}
 
 		log.Printf("Received: %+v", msg.Data)
@@ -106,7 +124,39 @@ func WebsocketHandler(w http.ResponseWriter, r *http.Request) {
 
 //TODO write a func retrieve the messages from the database
 //then load it into the chat
+func sendTypingNotification(owner int, ownerUsername string, sento int) {
+	sentoConn := GetClientConn(sento)
+	if sentoConn == nil {
+		fmt.Println("the user is not online")
+		conn := GetClientConn(owner)
+		if conn == nil {
+			fmt.Println("fuck error")
+			return
+		}
 
+		chat := ChatData{
+			Message: "user is not online",
+		}
+		response := Response{
+			Type: "chat",
+			Data: chat,
+		}
+		conn.WriteJSON(response)
+		return
+	}
+	chat := ChatData{
+		RecieverID:     sento,
+		SenderID:       owner,
+		SenderUsername: ownerUsername,
+	}
+
+	response := Response{
+		Type: "typing",
+		Data: chat,
+	}
+	// add to the database function
+	sentoConn.WriteJSON(response)
+}
 func sendChatMessage(owner int, ownerUsername string, sento int, message string) {
 
 	sentoConn := GetClientConn(sento)
