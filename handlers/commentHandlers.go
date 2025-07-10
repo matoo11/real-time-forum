@@ -32,7 +32,10 @@ func CreateCommentHandler(w http.ResponseWriter, r *http.Request) {
 		PostID      string `json:"postID"`
 	}{}
 
-	jsonDecode(w, r, &data)
+	if err := jsonDecode(w, r, &data); err != nil {
+		ErrorPage(w, http.StatusBadRequest)
+		return
+	}
 	fmt.Println("comments here")
 	commentText := data.CommentText
 	postID := data.PostID
@@ -89,10 +92,13 @@ func CommentLikeDislikeHandler(w http.ResponseWriter, r *http.Request, actionTyp
 		CommentID string `json:"commentID"`
 	}{}
 
-	jsonDecode(w, r, &data)
+	if err := jsonDecode(w, r, &data); err != nil {
+		ErrorPage(w, 400)
+		return
+	}
 	postID := data.PostID
 	commentID := data.CommentID
-	
+
 	postIDInt, err := strconv.Atoi(postID)
 	if err != nil {
 		ErrorPage(w, http.StatusBadRequest)

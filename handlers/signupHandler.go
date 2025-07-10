@@ -25,16 +25,11 @@ type SignupRequest struct {
 // creating a new user, and storing the user's information.
 func SignupHandler(w http.ResponseWriter, r *http.Request, data SignupRequest) {
 	if r.Method == http.MethodGet {
-		RenderTemplate(w, templates["signup"], nil)
 		return
 	}
 
 	if r.Method == http.MethodPost {
-		// requestBody, err := ParseSignupRequest(r)
-		// if err != nil {
-		// 	ErrorPage(w, http.StatusBadRequest)
-		// 	return
-		// }
+		
 		requestBody := data
 		err := VerifyUserInfo(requestBody)
 		if err != nil {
@@ -48,7 +43,9 @@ func SignupHandler(w http.ResponseWriter, r *http.Request, data SignupRequest) {
 		userInfo := GenerateNewValidUser(requestBody)
 
 		if err = dbConn.CreateUser(userInfo); err != nil {
-			ErrorPage(w, http.StatusInternalServerError)
+			fmt.Println("here?")
+			http.Error(w, http.StatusText(500), 500)
+			// ErrorPage(w, http.StatusInternalServerError)
 			return
 		}
 
@@ -56,7 +53,9 @@ func SignupHandler(w http.ResponseWriter, r *http.Request, data SignupRequest) {
 		feedback := "Registration successful!"
 		RenderSignupFeedback(w, feedback, "success")
 	} else {
-		ErrorPage(w, http.StatusMethodNotAllowed)
+		fmt.Println("here2")
+		http.Error(w, http.StatusText(http.StatusInternalServerError), http.StatusInternalServerError)
+		// ErrorPage(w, http.StatusMethodNotAllowed)
 	}
 }
 

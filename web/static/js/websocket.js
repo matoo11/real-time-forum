@@ -9,7 +9,7 @@ export function initWebSocket() {
     ws = new WebSocket('/api/ws');
 
     ws.onopen = function () {
-        console.log('Connected');
+        console.log('Websocket Connected Successfully');
     };
 
     ws.onmessage = function (event) {
@@ -17,16 +17,17 @@ export function initWebSocket() {
 
         if (msg.type === 'onlineUsers') {
             render.renderOnlineUsers(msg.data)
-            console.log(msg.data)
+            // console.log(msg.data)
         } else if (msg.type === 'chat') {
             const username = document.querySelector('#popupChatWindow h3').textContent
             const message = msg.data.message;
+            const time = new Date(Date.now());
             const openedID = document.querySelector('#popupChatWindow h3').dataset.id
-            console.log("opened: " + openedID)
-            console.log(openedID === String(msg.data.senderID))
+            // console.log("opened: " + openedID)
+            // console.log(openedID === String(msg.data.senderID))
             if (openedID === String(msg.data.senderID)) {
                 console.log('worked')
-                chat.addMessage(username, message, 'Just now', 'sa');
+                chat.addMessage(username, message, time, 'sa');
             } else {
                 notification.showNotification(msg.data.senderUsername, message)
             }
@@ -37,16 +38,27 @@ export function initWebSocket() {
         }
     };
 
+    ws.onclose = (e) => {
+        console.log('Websocket disconnected')
+        document.getElementsByClassName('sidebar-logo').innerText = 'Websocket disconnected'
+        // location.reload();
+        render.errorPage('Undifined', 'Websocket disconnected')
+    }
+
+    ws.onerror = (e) => {
+        render.errorPage('undefined', 'Websocket error')
+    }
+
     // Usage
-    setTimeout(() => {
-        sendMessage('chat', 'Hello!');
-        sendMessage('orders', { action: 'get_status' });
-    }, 1000);
+    // setTimeout(() => {
+        // sendMessage('chat', 'Hello!');
+        // sendMessage('orders', { action: 'get_status' });
+    // }, 1000);
 }
 
 export function sendMessage(type, data) {
     
-    console.log('sent')
+    // console.log('sent')
     
     ws.send(JSON.stringify({ type: type, data: data }));
 }

@@ -23,7 +23,8 @@ document.addEventListener('DOMContentLoaded', () => {
             const postID = formData.get('postID');
             const commentText = formData.get('commentText');
             await data.createComment(postID, commentText);
-            await render.renderHome();
+            // await render.renderHome();
+            await render.updateComments(postID);
             console.log('comments')
             return;
         }
@@ -34,7 +35,8 @@ document.addEventListener('DOMContentLoaded', () => {
             const postID = formData.get('postID')
             const action = e.target.id;
             await data.postLikes(action, postID)
-            await render.renderHome();
+            // await render.renderHome();
+            await render.updatePostLikes()
             return;
         }
 
@@ -44,7 +46,8 @@ document.addEventListener('DOMContentLoaded', () => {
             const postID = formData.get('postID')
             const action = e.target.id;
             await data.postLikes(action, postID)
-            await render.renderHome();
+            // await render.renderHome();
+            await render.updatePostLikes()
             return;
         }
 
@@ -55,7 +58,8 @@ document.addEventListener('DOMContentLoaded', () => {
             const postID = formData.get('postID')
             const action = e.target.id;
             await data.commentLikes(action, postID, commentID);
-            await render.renderHome();
+            // await render.renderHome();
+            await render.updateComments(postID);
             return;
         }
 
@@ -66,7 +70,8 @@ document.addEventListener('DOMContentLoaded', () => {
             const postID = formData.get('postID')
             const action = e.target.id;
             await data.commentLikes(action, postID, commentID);
-            await render.renderHome();
+
+            await render.updateComments(postID);
             return;
         }
 
@@ -86,5 +91,18 @@ document.addEventListener('DOMContentLoaded', () => {
             chat.closeChat(e.target)
             isOpen = false;
         }
+
+
+        if (e.target.classList.contains('toggle-comments-btn')) {
+            const postID = e.target.dataset.postId;
+            const container = document.getElementById(`comments-${postID}`);
+
+            if (container) {
+                const isHidden = container.style.display === "none";
+                container.style.display = isHidden ? "block" : "none";
+                e.target.textContent = isHidden ? "Hide Comments" : "Show Comments";
+            }
+        }
+
     });
 })

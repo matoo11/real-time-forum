@@ -9,19 +9,22 @@ document.addEventListener('DOMContentLoaded', () => {
 
 })
 
-
+export function errorPage(errorCode, errorMessage) {
+    document.head.innerHTML = `
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <link rel="stylesheet" href="../static/css/error.css">
+        <title>Error ${errorCode}</title>`
+    document.getElementById('errorCode').textContent = errorCode;
+    document.getElementById('errorMessage').textContent = errorMessage;
+}
 
 
 export function renderPage() {
     auth.authCookie().then(async result => {
         if (window.location.pathname !== '/') {
-            // Do something
-            console.log('Not on the homepage');
-            document.head.innerHTML = `
-            <meta charset="UTF-8">
-            <meta name="viewport" content="width=device-width, initial-scale=1">
-            <link rel="stylesheet" href="../static/css/error.css">
-            <title>Error {{.ErrorStatus}}</title>`
+            errorPage(404, 'Page not found');
+
         } else if (result === true) {
             // console.log('here')
             document.head.innerHTML = `
@@ -55,30 +58,77 @@ export async function renderOnlineUsers(onlineUsers) {
     document.getElementById("username").innerText = data.username;
     let users = document.getElementById("sidebar-links");
     users.innerHTML = "";
+    let onlineList = [];
+    let offlineList = [];
+
     for (let i = 0; i < data.displayedUsers.length; i++) {
-        // let isOnline = data.displayedUsers[i].userID.includes(onlineUsers)
-        let isOnline = onlineUsers.includes(data.displayedUsers[i].userID);
-        let online = ``;
+        const user = data.displayedUsers[i];
+        const isOnline = onlineUsers.includes(user.userID);
+        const onlineStatus = isOnline ? `<div class="online-status"></div>` : ``;
+
+        const userHTML = `
+        <a class="sidebar-link" id="user-${user.userID}">
+            <div class="user-avatar">
+                JD
+                ${onlineStatus}
+            </div>
+            ${user.username}
+        </a>`;
+
         if (isOnline) {
-            online = `<div class="online-status"></div>`;
+            onlineList.push(userHTML);
         } else {
-            continue
+            offlineList.push(userHTML.replace('sidebar-link', 'sidebar-link offline-user'));
         }
-        users.innerHTML += `
-            <a class="sidebar-link" id="user-${data.displayedUsers[i].userID}">
-                <div class="user-avatar">
-                    JD
-                    ${online}
-                </div>
-                ${data.displayedUsers[i].username}
-            </a>`;
+    }
+
+    users.innerHTML = onlineList.join('') + offlineList.join('');
+
+}
+
+export async function updatePostLikes() {
+    const data = await Data.homeData();
+    for (let i = 0; i < data.displayedPosts?.length; i++) {
+        const d = data.displayedPosts[i];
+
+        let isLiked = d.isLiked
+            ? `<button type="submit" class="btn text-green">
+                    <i class="fa fa-thumbs-up"></i> ${d.numberOfLikes}
+                </button>`
+            : `<button type="submit" class="btn text-gray">
+                    <i class="fa fa-thumbs-up"></i> ${d.numberOfLikes}
+                </button>`;
+
+        let isDisLiked = d.isDisLiked
+            ? `<button type="submit" class="btn text-red">
+                    <i class="fa fa-thumbs-down"></i> ${d.numberOfDislikes}
+                </button>`
+            : `<button type="submit" class="btn text-gray">
+                    <i class="fa fa-thumbs-down"></i> ${d.numberOfDislikes}
+                </button>`;
+
+        const likeForm = document.getElementById(`post_like-${d.postID}`);
+        const dislikeForm = document.getElementById(`post_dislike-${d.postID}`);
+
+        if (likeForm) likeForm.innerHTML = `
+            <input type="hidden" name="postID" value="${d.postID}">
+            ${isLiked}`;
+
+        if (dislikeForm) dislikeForm.innerHTML = `
+            <input type="hidden" name="postID" value="${d.postID}">
+            ${isDisLiked}`;
     }
 }
+
 
 export async function renderHome() {
 
     const data = await Data.homeData();
-
+    const Text = (text) => {
+        const span = document.createElement("span");
+        span.textContent = text;
+        return span.outerHTML;
+    };
     document.querySelector('.header').dataset.id = data.userID
     console.log(data)
     let postlist = document.getElementById("posts-list");
@@ -169,8 +219,8 @@ export async function renderHome() {
             comments += `
             <div class="post-comment">
                 <img src="../static/images/no-profile-picture-icon.webp" alt="" class="profile-photo-sm">
-                <p><b>${comment.commenterUsername}: </b> ${comment.commentText} <br>
-                    <span class="text-muted">${new Date(comment.commentTime).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric', hour: 'numeric', minute: '2-digit', hour12: true }).replace(', ', ' at ').toLowerCase().replace(/(\d+:\d+)\s*(am|pm)/, '$1$2')}</span>
+                <p><b>${Text(comment.commenterUsername)}: </b> ${Text(comment.commentText)} <br>
+                    <span class="text-muted">${new Date(comment.commentTime).toLocaleDateString('en-US', {timeZone: 'Africa/Accra', year: 'numeric', month: 'long', day: 'numeric', hour: 'numeric', minute: '2-digit', hour12: true }).replace(', ', ' at ')}</span>
                 </p>
 
                 <div class="comment-reaction">
@@ -191,7 +241,33 @@ export async function renderHome() {
                     </form>
                 </div>
             </div>`
+            if (j === d.comments.length - 1) {
+                // console.log('here')
+                comments += `
+                <div class="post-comment">
+                <form method="POST" id="createComment-${d.postID}">
+                    <img src="../static/images/no-profile-picture-icon.webp" alt="" class="profile-photo-sm">
+                    <input type="text" class="form-control" name="commentText" placeholder="Post a comment" required>
+                    <input type="hidden" name="postID" value="${d.postID}">
+                    <button type="submit" class="custom-btn custom-btn-primary">Comment</button>
+                </form>
+            </div>`
+            }
+
         }
+        let form = ``;
+        if (d.comments < 1) {
+            form += `
+            <div class="post-comment">
+                <form method="POST" id="createComment-${d.postID}">
+                    <img src="../static/images/no-profile-picture-icon.webp" alt="" class="profile-photo-sm">
+                    <input type="text" class="form-control" name="commentText" placeholder="Post a comment" required>
+                    <input type="hidden" name="postID" value="${d.postID}">
+                    <button type="submit" class="custom-btn custom-btn-primary">Comment</button>
+                </form>
+            </div>`
+        }
+
 
         postlist.innerHTML += `
         <div class="post-content">
@@ -199,11 +275,11 @@ export async function renderHome() {
         <img src="../static/images/no-profile-picture-icon.webp" alt="user" class="profile-photo-md pull-left">
         <div class="post-detail">
             <div class="user-info">
-                <h3><b>${d.posterUsername}</b></h3>
-                <p class="text-muted">Posted on ${new Date(d.postTime).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric', hour: 'numeric', minute: '2-digit', hour12: true }).replace(', ', ' at ').toLowerCase().replace(/(\d+:\d+)\s*(am|pm)/, '$1$2')}</p>
+                <h3><b>${Text(d.posterUsername)}</b></h3>
+                <p class="text-muted">Posted on ${new Date(d.postTime).toLocaleDateString('en-US', { timeZone: 'Africa/Accra', year: 'numeric', month: 'long', day: 'numeric', hour: 'numeric', minute: '2-digit', hour12: true }).replace(', ', ' at ')}</p>
             </div>
             <div class="post-text">
-                <p>${d.postText}</p>
+                <p>${Text(d.postText)}</p>
             </div>
 
             <div class="category-tags">
@@ -224,19 +300,79 @@ export async function renderHome() {
             <div class="line-divider"></div>
 
             
-            ${comments}
-            
+            <button class="post-submit toggle-comments-btn" data-post-id="${d.postID}">Show Comments</button>
 
-            <div class="post-comment">
-                <form method="POST" id="createComment-${d.postID}>
-                    <img src="../static/images/no-profile-picture-icon.webp" alt="" class="profile-photo-sm">
-                    <input type="text" class="form-control" name="commentText" placeholder="Post a comment" required>
-                    <input type="hidden" name="postID" value="${d.postID}">
-                    <button type="submit" class="custom-btn custom-btn-primary">Comment</button>
-                </form>
-            </div>
+            <div id="comments-${d.postID}" class="comments-container" style="display: none;">
+                ${comments}
+                ${form}
+                </div>
+                
+            
+            
         </div>
     </div>
     </div>`;
+
+
     }
+    console.log('home')
+}
+
+export async function updateComments(postID) {
+
+    const d = await Data.postInformationByID(postID);
+
+    const Text = (text) => {
+        const span = document.createElement("span");
+        span.textContent = text;
+        return span.outerHTML;
+    };
+
+    let comments = ``;
+
+    for (let j = 0; j < d.comments?.length; j++) {
+        let comment = d.comments[j];
+        let cisLiked = comment.isLiked
+            ? `<button type="submit" class="btn text-green"><i class="fa fa-thumbs-up"></i> ${comment.numberOfLikes}</button>`
+            : `<button type="submit" class="btn text-gray"><i class="fa fa-thumbs-up"></i> ${comment.numberOfLikes}</button>`;
+
+        let cisDisLiked = comment.isDisLiked
+            ? `<button type="submit" class="btn text-red"><i class="fa fa-thumbs-down"></i> ${comment.numberOfDislikes}</button>`
+            : `<button type="submit" class="btn text-gray"><i class="fa fa-thumbs-down"></i> ${comment.numberOfDislikes}</button>`;
+
+        comments += `
+        <div class="post-comment">
+            <img src="../static/images/no-profile-picture-icon.webp" alt="" class="profile-photo-sm">
+            <p><b>${Text(comment.commenterUsername)}: </b> ${Text(comment.commentText)} <br>
+                <span class="text-muted">${new Date(comment.commentTime).toLocaleDateString('en-US', {timeZone: 'Africa/Accra', year: 'numeric', month: 'long', day: 'numeric', hour: 'numeric', minute: '2-digit', hour12: true }).replace(', ', ' at ').toLowerCase()}</span>
+            </p>
+
+            <div class="comment-reaction">
+                <form id="comment_like-${comment.commentID}" method="POST" class="reaction-form">
+                    <input type="hidden" name="postID" value="${postID}">
+                    <input type="hidden" name="commentID" value="${comment.commentID}">
+                    ${cisLiked}
+                </form>
+
+                <form id="comment_dislike-${comment.commentID}" method="POST" class="reaction-form">
+                    <input type="hidden" name="postID" value="${postID}">
+                    <input type="hidden" name="commentID" value="${comment.commentID}">
+                    ${cisDisLiked}
+                </form>
+            </div>
+        </div>`;
+    }
+
+    comments += `
+    <div class="post-comment">
+        <form method="POST" id="createComment-${postID}">
+            <img src="../static/images/no-profile-picture-icon.webp" alt="" class="profile-photo-sm">
+            <input type="text" class="form-control" name="commentText" placeholder="Post a comment" required>
+            <input type="hidden" name="postID" value="${postID}">
+            <button type="submit" class="custom-btn custom-btn-primary">Comment</button>
+        </form>
+    </div>`;
+
+    const container = document.getElementById(`comments-${postID}`);
+    if (container) container.innerHTML = comments;
 }

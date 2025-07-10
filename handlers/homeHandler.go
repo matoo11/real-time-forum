@@ -40,7 +40,10 @@ func HomeHandler(w http.ResponseWriter, r *http.Request) {
 				DisplayedPosts: displayedPosts,
 			}
 			// RenderTemplate(w, "./web/templates/home.html", data)
-			jsonEncode(w, data)
+			if err := jsonEncode(w, data); err != nil {
+				ErrorPage(w, 500)
+				return
+			}
 			return
 		}
 
@@ -57,7 +60,10 @@ func HomeHandler(w http.ResponseWriter, r *http.Request) {
 				DisplayedPosts: displayedPosts,
 			}
 			// RenderTemplate(w, "./web/templates/home.html", data)
-			jsonEncode(w, data)
+			if err := jsonEncode(w, data); err != nil {
+				ErrorPage(w, 500)
+				return
+			}
 			return
 		}
 		myLikedPosts := r.URL.Query().Get("mylikedposts")
@@ -73,7 +79,10 @@ func HomeHandler(w http.ResponseWriter, r *http.Request) {
 				DisplayedPosts: displayedPosts,
 			}
 			// RenderTemplate(w, "./web/templates/home.html", data)
-			jsonEncode(w, data)
+			if err := jsonEncode(w, data); err != nil {
+				ErrorPage(w, 500)
+				return
+			}
 			return
 		}
 		displayedPosts, err = dbConn.RetrieveAllDataForDisplay(LoggedInUserID)
@@ -95,7 +104,10 @@ func HomeHandler(w http.ResponseWriter, r *http.Request) {
 		}
 		fmt.Println("home")
 
-		jsonEncode(w, data)
+		if err := jsonEncode(w, data); err != nil {
+			ErrorPage(w, 500)
+			return
+		}
 		return
 	}
 

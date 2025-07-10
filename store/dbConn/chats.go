@@ -80,8 +80,8 @@ func GetChatMessagesBetweenUsers(user1ID, user2ID int) ([]Chat, error) {
 	var chats []Chat
 	for rows.Next() {
 		var chat Chat
-		var sentTimeStr string
-		var creationTimeStr string
+		var sentTimeStr time.Time
+		var creationTimeStr time.Time
 
 		err := rows.Scan(
 			&chat.ChatID,
@@ -98,12 +98,12 @@ func GetChatMessagesBetweenUsers(user1ID, user2ID int) ([]Chat, error) {
 			return nil, fmt.Errorf("failed to scan chat message: %v", err)
 		}
 
-		chat.SentTime, _ = time.Parse("2006-01-02 15:04:05", sentTimeStr)
-		chat.CreationTime, _ = time.Parse("2006-01-02 15:04:05", creationTimeStr)
-
+		chat.SentTime = sentTimeStr
+		chat.CreationTime = creationTimeStr
+		
 		chats = append(chats, chat)
 	}
-
+	
 	return chats, nil
 }
 

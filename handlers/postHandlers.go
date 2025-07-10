@@ -28,7 +28,10 @@ func CreatePostHandler(w http.ResponseWriter, r *http.Request) {
 		Message    string   `json:"message"`
 		Catigories []string `json:"catigories"`
 	}{}
-	jsonDecode(w, r, &data)
+	if err := jsonDecode(w, r, &data); err != nil {
+		ErrorPage(w, 400)
+		return
+	}
 
 	message := data.Message
 	categories := data.Catigories
@@ -42,13 +45,15 @@ func CreatePostHandler(w http.ResponseWriter, r *http.Request) {
 	}
 
 	if message == "" {
-		ErrorPage(w, http.StatusBadRequest)
+		// ErrorPage(w, http.StatusBadRequest)
+		http.Error(w, http.StatusText(http.StatusBadRequest), http.StatusBadRequest)
 		return
 	}
 
 	for _, category := range categories {
 		if !validCategories[category] {
-			ErrorPage(w, http.StatusBadRequest)
+			// ErrorPage(w, http.StatusBadRequest)
+			http.Error(w, http.StatusText(http.StatusBadRequest), http.StatusBadRequest)
 			return
 		}
 	}
@@ -79,10 +84,13 @@ func PostLikeDislikeHandler(w http.ResponseWriter, r *http.Request, actionType s
 		PostID string `json:"postID"`
 	}{}
 
-	jsonDecode(w, r, &data)
-	
+	if err := jsonDecode(w, r, &data); err != nil {
+		ErrorPage(w, 400)
+		return
+	}
+
 	fmt.Println(data)
-	
+
 	postID := data.PostID
 
 	postIDInt, err := strconv.Atoi(postID)

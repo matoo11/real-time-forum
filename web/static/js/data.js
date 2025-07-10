@@ -17,7 +17,7 @@ export async function createPost(postText, catigories) {
         catigories: catigories
     }
 
-    await fetch('/api/createPost', {
+    const res = await fetch('/api/createPost', {
         method: 'POST',
         headers: {
             'Content-Type': 'application/json'
@@ -25,6 +25,10 @@ export async function createPost(postText, catigories) {
         keepalive: true,
         body: JSON.stringify(data),
     });
+    if (!res.ok) {
+        render.errorPage(res.status, await res.text());
+        return;
+    }
 }
 
 export async function createComment(postID, commentText) {
@@ -33,7 +37,7 @@ export async function createComment(postID, commentText) {
         commentText: commentText
     }
 
-    await fetch('/api/createComment', {
+    const res = await fetch('/api/createComment', {
         method: 'POST',
         headers: {
             'Content-Type': 'application/json'
@@ -41,22 +45,33 @@ export async function createComment(postID, commentText) {
         keepalive: true,
         body: JSON.stringify(data),
     });
+    if (!res.ok) {
+        render.errorPage(res.status, await res.text())
+        return;
+    }
 }
 
 
 export async function postInformationByID(postID) {
     const res = await fetch('/post');
     const data = await res.json();
-
+    
+    if (!res.ok) {
+        render.errorPage(res.status, await res.text());
+        return;
+    }
     let postData;
-    for (let i = 0; i < data.displayedPosts.length; i++) {
-        if (data.displayedPosts[i].postID === postID) {
+    
+    for (let i = 0; i < data.displayedPosts?.length; i++) {
+        
+        if (String(data.displayedPosts[i].postID) === postID) {
+            
             postData = data.displayedPosts[i]
-            return;
+            return postData
         }
     }
     if (postData) {
-        return postData;
+        return null;
     }
 
 }
@@ -68,7 +83,7 @@ export async function postLikes(action, postID) {
     // console.log(action)
     if (action.startsWith('post_like-')) {
         // console.log('hghghg')
-        await fetch('/api/post_like', {
+        const res = await fetch('/api/post_like', {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json'
@@ -76,8 +91,12 @@ export async function postLikes(action, postID) {
             keepalive: true,
             body: JSON.stringify(data),
         });
+        if (!res.ok) {
+            render.errorPage(res.status, await res.text());
+            return;
+        }
     } else if (action.startsWith('post_dislike-')) {
-        await fetch('/api/post_dislike', {
+        const res = await fetch('/api/post_dislike', {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json'
@@ -85,6 +104,10 @@ export async function postLikes(action, postID) {
             keepalive: true,
             body: JSON.stringify(data),
         });
+        if (!res.ok) {
+            render.errorPage(res.status, await res.text());
+            return;
+        }
     }
 }
 
@@ -97,7 +120,7 @@ export async function commentLikes(action, postID, commentID) {
     if (action.startsWith('comment_like-')) {
         // console.log(action)
         // console.log('hghghg')
-        await fetch('/api/comment_like', {
+        const res = await fetch('/api/comment_like', {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json'
@@ -105,8 +128,12 @@ export async function commentLikes(action, postID, commentID) {
             keepalive: true,
             body: JSON.stringify(data),
         });
+        if (!res.ok) {
+            render.errorPage(res.status, await res.text());
+            return;
+        }
     } else if (action.startsWith('comment_dislike-')) {
-        await fetch('/api/comment_dislike', {
+        const res = await fetch('/api/comment_dislike', {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json'
@@ -114,6 +141,10 @@ export async function commentLikes(action, postID, commentID) {
             keepalive: true,
             body: JSON.stringify(data),
         });
+        if (!res.ok) {
+            render.errorPage(res.status, await res.text());
+            return;
+        }
     }
 }
 
@@ -121,6 +152,10 @@ export async function homeData() {
 
     if (!authentication) return;
     const res = await fetch('/post');
+    if (!res.ok) {
+        render.errorPage(res.status, await res.text());
+        return;
+    }
     const data = await res.json();
     // console.log(data)
     return data;
@@ -139,7 +174,11 @@ export async function getChatMessages(toID) {
         keepalive: true,
         body: JSON.stringify(dataa),
     });
+    if (!res.ok) {
+        render.errorPage(res.status, await res.text());
+        return;
+    }
     const data = await res.json();
-    console.log(data)
+    // console.log(data)
     return data;
 }

@@ -2,6 +2,11 @@ import * as ws from './websocket.js';
 import * as notification from './notification.js';
 import * as data from './data.js';
 
+let allMessages = [];
+let messageIndex = 0;
+const BATCH_SIZE = 10;
+
+
 export async function openChat(id, isOpen = false) {
     // console.log('clicked2')
     const popupChatTrigger = document.getElementById(id);
@@ -37,12 +42,17 @@ export async function openChat(id, isOpen = false) {
         popupChatTrigger.classList.add('popup-active');
         popupChatWindow.classList.add('popup-active');
         popupMessageInput.focus();
-        const messages = await data.getChatMessages(id.replace('user-', ''));
-        for (let i = 0; i < messages?.length; i++) {
-            console.log(messages[i].senderUsername)
-            addMessage(messages[i].senderUsername, messages[i].message, 'just now', 'av', messages[i].recieverID)
-        }
+        allMessages = await data.getChatMessages(id.replace('user-', '')) || [];
+        messageIndex = allMessages.length;
+
+        clearMessages();
+        loadNextBatch();
         scrollToBottom();
+
+        const box = document.getElementById('popupChatMessages');
+        box.removeEventListener('scroll', callLoad); // avoid duplicates
+        box.addEventListener('scroll', callLoad);
+
     } else {
         popupChatTrigger.classList.remove('popup-active');
         popupChatWindow.classList.remove('popup-active');
@@ -145,25 +155,31 @@ export function addMessage(username, content, timestamp, avatar = null, toID) {
     // Format timestamp if it's a Date object
     let displayTime = timestamp;
     if (timestamp instanceof Date) {
+        console.log('here')
         displayTime = timestamp.toLocaleDateString('en-US', {
+            year: 'numeric',
             month: 'long',
             day: 'numeric',
-            year: 'numeric',
             hour: 'numeric',
             minute: '2-digit',
             hour12: true
-        }).toLowerCase().replace(/(\d+:\d+)\s*(am|pm)/, '$1$2');
+        }).replace(', ', ' at ')
     }
-
+    const Text = (text) => {
+        const span = document.createElement("span");
+        span.textContent = text;
+        return span.outerHTML;
+    };
+    //edit this
     messageDiv.innerHTML = `
         <div class="popup-message-header">
         <div class="popup-user-avatar">${displayAvatar}</div>
         <div class="popup-user-info">
-        <h4>${username}</h4>
+        <h4>${Text(username)}</h4>
         <p>${displayTime}</p>
         </div>
         </div>
-        <div class="popup-message-content">${content}</div>
+        <div class="popup-message-content">${Text(content)}</div>
         `;
 
     popupChatMessages.appendChild(messageDiv);
@@ -183,6 +199,71 @@ function scrollToBottom() {
     popupChatMessages.scrollTop = popupChatMessages.scrollHeight;
 }
 
+function loadNextBatch() {
+    console.log('fucking')
+    const box = document.getElementById('popupChatMessages');
+    const start = Math.max(0, messageIndex - BATCH_SIZE);
+    const batch = allMessages.slice(start, messageIndex);
+    const scrollBefore = box.scrollHeight;
+
+    for (let i = batch.length - 1; i >= 0; i--) {
+        const msg = batch[i];
+        const msgDiv = document.createElement('div');
+        msgDiv.className = 'popup-message-item';
+        // console.log(msg)
+        const displayAvatar = msg.senderUsername.charAt(0).toUpperCase();
+        const displayTimee = new Date(msg.time);
+        // console.log(new Date(displayTime))
+        const displayTime = displayTimee.toLocaleDateString('en-US', {
+            timeZone: 'Africa/Accra',
+            year: 'numeric',
+            month: 'long',
+            day: 'numeric',
+            hour: 'numeric',
+            minute: '2-digit',
+            hour12: true
+        }).replace(', ', ' at ');
+        
+        const Text = (text) => {
+            const span = document.createElement("span");
+            span.textContent = text;
+            return span.outerHTML;
+        };
+
+        msgDiv.innerHTML = `
+            <div class="popup-message-header">
+                <div class="popup-user-avatar">${displayAvatar}</div>
+                <div class="popup-user-info">
+                    <h4>${Text(msg.senderUsername)}</h4>
+                    <p>${displayTime}</p>
+                </div>
+            </div>
+            <div class="popup-message-content">${Text(msg.message)}</div>
+        `;
+        box.prepend(msgDiv);
+    }
+
+    messageIndex = start;
+
+    if (scrollBefore > 0) {
+        box.scrollTop = box.scrollHeight - scrollBefore;
+    }
+}
+
+function callLoad() {
+    // console.log('fucking2')
+    const box = document.getElementById('popupChatMessages');
+    // console.log(box.scrollTop)
+    if ((box.scrollTop <= 1) && messageIndex > 0) {
+        throttledScrollLoader()
+    }
+}
+
+const throttledScrollLoader = throttle(() => {
+    loadNextBatch();
+}, 1000);
+
+
 function getMessageCount() {
     const popupChatMessages = document.getElementById('popupChatMessages');
     return popupChatMessages.children.length;
@@ -193,7 +274,8 @@ function sendMessage() {
     const message = popupMessageInput.value.trim();
     const username = document.getElementById('username').textContent;
     if (message) {
-        addMessage(username, message, 'Just now', 'sa');
+        console.log('here')
+        addMessage(username, message, new Date(Date.now()), 'sa');
         const data = {
             message: message,
             sento: document.querySelector('#popupChatWindow h3').dataset.id
@@ -201,4 +283,15 @@ function sendMessage() {
         ws.sendMessage('chat', data)
         popupMessageInput.value = '';
     }
+}
+
+export function throttle(fn, delay) {
+    let lastCall = 0;
+    return function (...args) {
+        const now = Date.now();
+        if (now - lastCall >= delay) {
+            lastCall = now;
+            fn(...args);
+        }
+    };
 }
