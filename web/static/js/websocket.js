@@ -21,6 +21,9 @@ export function initWebSocket() {
         } else if (msg.type === 'chat') {
             const username = document.querySelector('#popupChatWindow h3').textContent
             const message = msg.data.message;
+            if (String(message) === "user is not online") {
+                chat.closeChat();
+            }
             const time = new Date(Date.now());
             const openedID = document.querySelector('#popupChatWindow h3').dataset.id
             // console.log("opened: " + openedID)

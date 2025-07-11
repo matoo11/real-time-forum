@@ -145,6 +145,7 @@ document.addEventListener('DOMContentLoaded', function () {
 export function addMessage(username, content, timestamp, avatar = null, toID) {
     const chatDiv = document.getElementById('popupChatWindow');
     if (!chatDiv.classList.contains('popup-active')) {
+        console.log('here')
         notification.showNotification(username, content, "av");
         return;
     }
@@ -320,6 +321,6 @@ export function showTypingNotification() {
     const jaffar = document.getElementById('typing')
     jaffar.innerText = 'typing';
      setTimeout(() => {
-      jaffar.innerText='';
+      jaffar.innerText='Online';
     }, 2000);
 }
