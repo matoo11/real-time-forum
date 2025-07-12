@@ -45,12 +45,12 @@ func WebsocketHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	} else {
 		LoggedInUserID = session.UserID
-		User, err := dbConn.GetUserByID(LoggedInUserID)
+		_, err := dbConn.GetUserByID(LoggedInUserID)
 		if err != nil {
 			fmt.Println("super fuck error")
 			return
 		}
-		LoggedInUsername = User.Username
+		// LoggedInUsername = User.Username
 
 	}
 
@@ -73,6 +73,21 @@ func WebsocketHandler(w http.ResponseWriter, r *http.Request) {
 			break
 		}
 
+		session, err := dbConn.GetSessionFromCookie(r)
+		if err != nil {
+			http.Error(w, http.StatusText(http.StatusUnauthorized), http.StatusUnauthorized)
+			// http.Redirect(w, r, "/", http.StatusFound)
+			return
+		} else {
+			LoggedInUserID = session.UserID
+			User, err := dbConn.GetUserByID(LoggedInUserID)
+			if err != nil {
+				fmt.Println("super fuck error")
+				return
+			}
+			LoggedInUsername = User.Username
+
+		}
 		switch msg.Type {
 		case "chat":
 			if dataMap, ok := msg.Data.(map[string]interface{}); ok {
