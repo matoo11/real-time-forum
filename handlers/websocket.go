@@ -40,8 +40,8 @@ func WebsocketHandler(w http.ResponseWriter, r *http.Request) {
 	var LoggedInUsername string
 	session, err := dbConn.GetSessionFromCookie(r)
 	if err != nil {
-
-		http.Redirect(w, r, "/", http.StatusFound)
+		http.Error(w, http.StatusText(http.StatusUnauthorized), http.StatusUnauthorized)
+		// http.Redirect(w, r, "/", http.StatusFound)
 		return
 	} else {
 		LoggedInUserID = session.UserID
@@ -86,14 +86,25 @@ func WebsocketHandler(w http.ResponseWriter, r *http.Request) {
 						fmt.Println("sendchat error")
 						return
 					}
+					if len(message) >= 100 {
+						chat := ChatData{
+							Message: "The message is too long",
+						}
+						response := Response{
+							Type: "chat",
+							Data: chat,
+						}
+						conn.WriteJSON(response)
+					} else {
+						sendChatMessage(LoggedInUserID, LoggedInUsername, sento, message)
 
-					sendChatMessage(LoggedInUserID, LoggedInUsername, sento, message)
+					}
 				} else {
 					log.Println("Invalid type in WebSocket message")
 				}
 			}
-			case "typing":
-			
+		case "typing":
+
 			if dataMap, ok := msg.Data.(map[string]interface{}); ok {
 
 				sentom, ok2 := dataMap["sento"].(string)
@@ -122,8 +133,8 @@ func WebsocketHandler(w http.ResponseWriter, r *http.Request) {
 
 }
 
-//TODO write a func retrieve the messages from the database
-//then load it into the chat
+// TODO write a func retrieve the messages from the database
+// then load it into the chat
 func sendTypingNotification(owner int, ownerUsername string, sento int) {
 	sentoConn := GetClientConn(sento)
 	if sentoConn == nil {

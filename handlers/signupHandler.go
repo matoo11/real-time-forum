@@ -52,6 +52,7 @@ func SignupHandler(w http.ResponseWriter, r *http.Request, data SignupRequest) {
 		fmt.Println("fuck sign up")
 		feedback := "Registration successful!"
 		RenderSignupFeedback(w, feedback, "success")
+		updateOnlineUsers()
 	} else {
 		fmt.Println("here2")
 		http.Error(w, http.StatusText(http.StatusInternalServerError), http.StatusInternalServerError)

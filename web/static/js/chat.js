@@ -130,10 +130,13 @@ document.addEventListener('DOMContentLoaded', function () {
     popupSendBtn.addEventListener('click', sendMessage);
 
     popupMessageInput.addEventListener('keypress', function (e) {
+
         if (e.key === 'Enter') {
-            sendMessage();
+            throttleChatMessages()
+            // sendMessage();
         } else {
-            sendTypingNotification()
+            throttleTyping();
+            // sendTypingNotification()
 
         }
     });
@@ -143,6 +146,9 @@ document.addEventListener('DOMContentLoaded', function () {
 
 // Add message function - use this to add messages dynamically
 export function addMessage(username, content, timestamp, avatar = null, toID) {
+    if (content.length >= 100) {
+        return;
+    }
     const chatDiv = document.getElementById('popupChatWindow');
     if (!chatDiv.classList.contains('popup-active')) {
         console.log('here')
@@ -267,6 +273,14 @@ const throttledScrollLoader = throttle(() => {
     loadNextBatch();
 }, 1000);
 
+const throttleChatMessages = throttle(() => {
+    sendMessage();
+}, 500);
+
+const throttleTyping = throttle(() => {
+    sendTypingNotification();
+},500);
+
 
 function getMessageCount() {
     const popupChatMessages = document.getElementById('popupChatMessages');
@@ -316,11 +330,22 @@ function sendTypingNotification() {
     ws.sendTypingnotification('typing', data);
 }
 
+let typingCount = 0;
+
 export function showTypingNotification() {
-    console.log('typing')
-    const jaffar = document.getElementById('typing')
+    console.log('typing');
+    const jaffar = document.getElementById('typing');
+    
+    
+    typingCount++;
     jaffar.innerText = 'typing';
-     setTimeout(() => {
-      jaffar.innerText='Online';
+    
+    setTimeout(() => {
+        
+        typingCount--;
+               
+        if (typingCount === 0) {
+            jaffar.innerText = 'Online';
+        }
     }, 2000);
 }
