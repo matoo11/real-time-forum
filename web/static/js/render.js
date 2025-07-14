@@ -54,7 +54,6 @@ export function renderSignUp() {
 
 export async function renderOnlineUsers(onlineUsers) {
     const data = await Data.homeData();
-
     document.getElementById("username").innerText = data.username;
     let users = document.getElementById("sidebar-links");
     users.innerHTML = "";
@@ -65,25 +64,50 @@ export async function renderOnlineUsers(onlineUsers) {
         const user = data.displayedUsers[i];
         const isOnline = onlineUsers.includes(user.userID);
         const onlineStatus = isOnline ? `<div class="online-status"></div>` : ``;
-
         const userHTML = `
-        <a class="sidebar-link" id="user-${user.userID}">
-            <div class="user-avatar">
-                JD
-                ${onlineStatus}
-            </div>
-            ${user.username}
-        </a>`;
+     <a class="sidebar-link" id="user-${user.userID}">
+       <div class="user-avatar">
+         JD
+         ${onlineStatus}
+       </div>
+       ${user.username}
+     </a>`;
 
+        const messages = await Data.getChatMessages(String(user.userID));
+        const lastMessageTime = messages.length > 0 ? new Date(messages[messages.length - 1].time) : new Date(0);
+        console.log(lastMessageTime);
         if (isOnline) {
-            onlineList.push(userHTML);
+            onlineList.push({
+                html: userHTML,
+                lastMessageTime: lastMessageTime,
+                username: user.username
+            });
         } else {
-            offlineList.push(userHTML.replace('sidebar-link', 'sidebar-link offline-user'));
+            offlineList.push({
+                html: userHTML.replace('sidebar-link', 'sidebar-link offline-user'),
+                lastMessageTime: lastMessageTime,
+                username: user.username
+            });
         }
     }
 
-    users.innerHTML = onlineList.join('') + offlineList.join('');
+    // Sort online users by last message time (most recent first), then alphabetically
+    onlineList.sort((a, b) => {
+        if (a.lastMessageTime.getTime() !== b.lastMessageTime.getTime()) {
+            return b.lastMessageTime.getTime() - a.lastMessageTime.getTime();
+        }
+        return a.username.localeCompare(b.username);
+    });
 
+    // Sort offline users by last message time (most recent first), then alphabetically
+    offlineList.sort((a, b) => {
+        if (a.lastMessageTime.getTime() !== b.lastMessageTime.getTime()) {
+            return b.lastMessageTime.getTime() - a.lastMessageTime.getTime();
+        }
+        return a.username.localeCompare(b.username);
+    });
+
+    users.innerHTML = onlineList.map(user => user.html).join('') + offlineList.map(user => user.html).join('');
 }
 
 export async function updatePostLikes() {
@@ -220,7 +244,7 @@ export async function renderHome() {
             <div class="post-comment">
                 <img src="../static/images/no-profile-picture-icon.webp" alt="" class="profile-photo-sm">
                 <p><b>${Text(comment.commenterUsername)}: </b> ${Text(comment.commentText)} <br>
-                    <span class="text-muted">${new Date(comment.commentTime).toLocaleDateString('en-US', {timeZone: 'Africa/Accra', year: 'numeric', month: 'long', day: 'numeric', hour: 'numeric', minute: '2-digit', hour12: true }).replace(', ', ' at ')}</span>
+                    <span class="text-muted">${new Date(comment.commentTime).toLocaleDateString('en-US', { timeZone: 'Africa/Accra', year: 'numeric', month: 'long', day: 'numeric', hour: 'numeric', minute: '2-digit', hour12: true }).replace(', ', ' at ')}</span>
                 </p>
 
                 <div class="comment-reaction">
@@ -344,7 +368,7 @@ export async function updateComments(postID) {
         <div class="post-comment">
             <img src="../static/images/no-profile-picture-icon.webp" alt="" class="profile-photo-sm">
             <p><b>${Text(comment.commenterUsername)}: </b> ${Text(comment.commentText)} <br>
-                <span class="text-muted">${new Date(comment.commentTime).toLocaleDateString('en-US', {timeZone: 'Africa/Accra', year: 'numeric', month: 'long', day: 'numeric', hour: 'numeric', minute: '2-digit', hour12: true }).replace(', ', ' at ').toLowerCase()}</span>
+                <span class="text-muted">${new Date(comment.commentTime).toLocaleDateString('en-US', { timeZone: 'Africa/Accra', year: 'numeric', month: 'long', day: 'numeric', hour: 'numeric', minute: '2-digit', hour12: true }).replace(', ', ' at ').toLowerCase()}</span>
             </p>
 
             <div class="comment-reaction">

@@ -73,6 +73,7 @@ func WebsocketHandler(w http.ResponseWriter, r *http.Request) {
 			break
 		}
 
+		updateOnlineUsers()
 		session, err := dbConn.GetSessionFromCookie(r)
 		if err != nil {
 			http.Error(w, http.StatusText(http.StatusUnauthorized), http.StatusUnauthorized)
