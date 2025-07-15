@@ -6,6 +6,7 @@ import (
 	"log"
 	"net/http"
 	"strconv"
+	"strings"
 )
 
 func CreateCommentHandler(w http.ResponseWriter, r *http.Request) {
@@ -39,6 +40,11 @@ func CreateCommentHandler(w http.ResponseWriter, r *http.Request) {
 	fmt.Println("comments here")
 	commentText := data.CommentText
 	postID := data.PostID
+	val := len(strings.TrimSpace(commentText)) == 0
+	if val {
+		http.Error(w, http.StatusText(http.StatusBadRequest), http.StatusBadRequest)
+		return
+	}
 	if commentText == "" {
 		ErrorPage(w, http.StatusBadRequest)
 		return

@@ -6,6 +6,7 @@ import (
 	"log"
 	"net/http"
 	"strconv"
+	"strings"
 )
 
 func CreatePostHandler(w http.ResponseWriter, r *http.Request) {
@@ -43,13 +44,24 @@ func CreatePostHandler(w http.ResponseWriter, r *http.Request) {
 		"Sport":   true,
 		"Gaming":  true,
 	}
-
+	val := len(strings.TrimSpace(message)) == 0
+	if val {
+		http.Error(w, http.StatusText(http.StatusBadRequest), http.StatusBadRequest)
+		return
+	}
 	if message == "" {
 		// ErrorPage(w, http.StatusBadRequest)
 		http.Error(w, http.StatusText(http.StatusBadRequest), http.StatusBadRequest)
 		return
 	}
+	fmt.Println(len(categories))
+	if len(categories) == 1 {
+		if categories[0] == "" {
 
+			fmt.Println("'cats'")
+			categories[0] = "General"
+		}
+	}
 	for _, category := range categories {
 		if !validCategories[category] {
 			// ErrorPage(w, http.StatusBadRequest)

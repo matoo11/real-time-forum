@@ -179,7 +179,7 @@ export async function renderHome() {
         // console.log(data.displayedPosts)
 
         let catigories = ``;
-        for (let j = 0; j < d.categories.length; j++) {
+        for (let j = 0; j < d.categories?.length; j++) {
             catigories += `
             <span class="category-tag">${d.categories[j]}</span>`;
         }
