@@ -6,6 +6,7 @@ import (
 	"log"
 	"net/http"
 	"strconv"
+	"strings"
 	"sync"
 	"time"
 
@@ -105,6 +106,15 @@ func WebsocketHandler(w http.ResponseWriter, r *http.Request) {
 					if len(message) >= 100 {
 						chat := ChatData{
 							Message: "The message is too long",
+						}
+						response := Response{
+							Type: "chat",
+							Data: chat,
+						}
+						conn.WriteJSON(response)
+					} else if len(strings.TrimSpace(message)) == 0 || len(message) == 0 {
+						chat := ChatData{
+							Message: "Enter a valid message",
 						}
 						response := Response{
 							Type: "chat",
