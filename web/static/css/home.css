@@ -134,6 +134,7 @@ body {
     padding-bottom: 20px;
     border-right: 1px solid rgba(51, 65, 85, 0.8);
     box-shadow: 4px 0 20px rgba(0, 0, 0, 0.2);
+    overflow-y: auto;
 }
 
 .sidebar-logo {
@@ -179,8 +180,22 @@ body {
     display: flex;
     flex-direction: column;
     align-items: flex-start;
-    margin-bottom: 20px;
+    /* margin-bottom: 20px; */
     padding: 10px;
+    overflow-y: auto;
+    overflow-x: hidden;
+}
+.sidebar-links::-webkit-scrollbar {
+    width: 4px;
+}
+
+.sidebar-links::-webkit-scrollbar-track {
+    background: #1a1d29;
+}
+
+.sidebar-links::-webkit-scrollbar-thumb {
+    background: #6366f1;
+    border-radius: 10px;
 }
 
 .sidebar-link,
@@ -200,6 +215,8 @@ body {
     min-width: 100%;
     position: relative;
     overflow: hidden;
+    height: 55px;
+    flex-shrink: 0;
 }
 
 .user-avatar {
@@ -275,12 +292,14 @@ body {
 }
 
 .sidebar-options {
+    z-index: 10;
+    /* position: fixed; */
     padding: 10px;
     margin-top: auto;
     margin-bottom: 0px;
     padding-top: 10px;
     border-top: 1px solid rgba(51, 65, 85, 0.8);
-    position: relative;
+    /* position: relative; */
 }
 
 .sidebar-options::before {
