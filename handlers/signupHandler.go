@@ -21,8 +21,7 @@ type SignupRequest struct {
 //                   Main Functions
 // ============================================================
 
-// SignupHandler - Handles user sign-up by verifying the user's details,
-// creating a new user, and storing the user's information.
+
 func SignupHandler(w http.ResponseWriter, r *http.Request, data SignupRequest) {
 	if r.Method == http.MethodGet {
 		return
@@ -35,7 +34,6 @@ func SignupHandler(w http.ResponseWriter, r *http.Request, data SignupRequest) {
 		if err != nil {
 			feedback := err.Error()
 			w.WriteHeader(http.StatusBadRequest)
-			// fmt.Println(feedback)
 			RenderSignupFeedback(w, feedback, "error")
 			return
 		}
@@ -45,7 +43,6 @@ func SignupHandler(w http.ResponseWriter, r *http.Request, data SignupRequest) {
 		if err = dbConn.CreateUser(userInfo); err != nil {
 			fmt.Println("here?")
 			http.Error(w, http.StatusText(500), 500)
-			// ErrorPage(w, http.StatusInternalServerError)
 			return
 		}
 
@@ -56,7 +53,6 @@ func SignupHandler(w http.ResponseWriter, r *http.Request, data SignupRequest) {
 	} else {
 		fmt.Println("here2")
 		http.Error(w, http.StatusText(http.StatusInternalServerError), http.StatusInternalServerError)
-		// ErrorPage(w, http.StatusMethodNotAllowed)
 	}
 }
 
@@ -64,7 +60,6 @@ func SignupHandler(w http.ResponseWriter, r *http.Request, data SignupRequest) {
 //                   Helper Functions
 // ============================================================
 
-// GenerateNewValidUser - Returns a User Struct from the SignupRequest
 func GenerateNewValidUser(requestInfo SignupRequest) dbConn.User {
 	user := dbConn.User{
 		Username:    requestInfo.Username,
@@ -77,7 +72,6 @@ func GenerateNewValidUser(requestInfo SignupRequest) dbConn.User {
 	return user
 }
 
-// ParseSignupRequest - Extracts the sign-up request data from the "Front End"
 func ParseSignupRequest(r *http.Request) (SignupRequest, error) {
 	var requestBody SignupRequest
 
@@ -113,8 +107,6 @@ func ConvertStringToDate(dateStr string) (*time.Time, error) {
 	return nil, nil
 }
 
-// ! // HACK: Maybe we need to shift this function to a seperate file called "render.go"
-// RenderSignupFeedback - Renders the Feedback to the signup template
 func RenderSignupFeedback(w http.ResponseWriter, feedback string, feedbackType string) {
 	signUpFeedback := struct {
 		Feedback     string `json:"Feedback"`

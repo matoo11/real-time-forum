@@ -23,7 +23,6 @@ func MainHandler(w http.ResponseWriter, r *http.Request) {
 		fmt.Println("test")
 		jsHandler(w)
 	case "/login":
-		// fmt.Println("routes")
 		loginHandler(w, r)
 	case "/signup":
 		signUpHandlerJs(w, r)
@@ -53,7 +52,6 @@ func MainHandler(w http.ResponseWriter, r *http.Request) {
 	default:
 		w.WriteHeader(http.StatusNotFound)
 		RenderTemplate(w, "./web/templates/main.html", nil)
-		// ErrorPage(w, http.StatusNotFound)
 	}
 }
 

@@ -15,13 +15,11 @@ func CreatePostHandler(w http.ResponseWriter, r *http.Request) {
 	session, err := dbConn.GetSessionFromCookie(r)
 	if err != nil {
 		LoggedInUserID = 0
-		// LoggedInUsername = ""
 		http.Redirect(w, r, "/", http.StatusFound)
 		return
 	} else {
 
 		LoggedInUserID = session.UserID
-		// LoggedInUsername = user.Username
 	}
 
 	fmt.Println("here1")
@@ -50,7 +48,6 @@ func CreatePostHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if message == "" {
-		// ErrorPage(w, http.StatusBadRequest)
 		http.Error(w, http.StatusText(http.StatusBadRequest), http.StatusBadRequest)
 		return
 	}
@@ -64,7 +61,6 @@ func CreatePostHandler(w http.ResponseWriter, r *http.Request) {
 	}
 	for _, category := range categories {
 		if !validCategories[category] {
-			// ErrorPage(w, http.StatusBadRequest)
 			http.Error(w, http.StatusText(http.StatusBadRequest), http.StatusBadRequest)
 			return
 		}
@@ -75,7 +71,6 @@ func CreatePostHandler(w http.ResponseWriter, r *http.Request) {
 		UserID:   LoggedInUserID,
 	}
 	dbConn.CreatePost(post, categories)
-	// http.Redirect(w, r, "/home", http.StatusFound)
 }
 
 func PostLikeDislikeHandler(w http.ResponseWriter, r *http.Request, actionType string) {
@@ -84,13 +79,11 @@ func PostLikeDislikeHandler(w http.ResponseWriter, r *http.Request, actionType s
 	session, err := dbConn.GetSessionFromCookie(r)
 	if err != nil {
 		LoggedInUserID = 0
-		// LoggedInUsername = ""
 		http.Redirect(w, r, "/", http.StatusFound)
 		return
 	} else {
 
 		LoggedInUserID = session.UserID
-		// LoggedInUsername = user.Username
 	}
 	data := struct {
 		PostID string `json:"postID"`

@@ -10,22 +10,15 @@ import (
 )
 
 func CreateCommentHandler(w http.ResponseWriter, r *http.Request) {
-	// commentText := r.FormValue("commentText")
-	// postID := r.FormValue("postID")
-
-	// var LoggedInUsername string
 	var LoggedInUserID int
 
 	session, err := dbConn.GetSessionFromCookie(r)
 	if err != nil {
 		LoggedInUserID = 0
-		// LoggedInUsername = ""
-		// http.Redirect(w, r, "/", http.StatusFound)
 		return
 	} else {
 
 		LoggedInUserID = session.UserID
-		// LoggedInUsername = user.Username
 	}
 
 	data := struct {
@@ -73,7 +66,6 @@ func CreateCommentHandler(w http.ResponseWriter, r *http.Request) {
 		ErrorPage(w, http.StatusInternalServerError)
 		return
 	}
-	// http.Redirect(w, r, "/home", http.StatusFound)
 }
 
 func CommentLikeDislikeHandler(w http.ResponseWriter, r *http.Request, actionType string) {
@@ -82,17 +74,13 @@ func CommentLikeDislikeHandler(w http.ResponseWriter, r *http.Request, actionTyp
 	session, err := dbConn.GetSessionFromCookie(r)
 	if err != nil {
 		LoggedInUserID = 0
-		// LoggedInUsername = ""
 		http.Redirect(w, r, "/", http.StatusFound)
 		return
 	} else {
 
 		LoggedInUserID = session.UserID
-		// LoggedInUsername = user.Username
 	}
 
-	// postID := r.FormValue("postID")
-	// commentID := r.FormValue("commentID")
 	data := struct {
 		PostID    string `json:"postID"`
 		CommentID string `json:"commentID"`
@@ -141,7 +129,6 @@ func CommentLikeDislikeHandler(w http.ResponseWriter, r *http.Request, actionTyp
 		return
 	}
 
-	// http.Redirect(w, r, "/home", http.StatusFound)
 }
 
 func CommentLikeHandler(w http.ResponseWriter, r *http.Request) {

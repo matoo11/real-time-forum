@@ -78,6 +78,5 @@ func RenderSigninFeedback(w http.ResponseWriter, feedback string) {
 	}{
 		Feedback: feedback,
 	}
-	// RenderTemplate(w, templates["signin"], signUpFeedback)
 	jsonEncode(w, signUpFeedback)
 }

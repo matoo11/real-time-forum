@@ -39,7 +39,6 @@ func HomeHandler(w http.ResponseWriter, r *http.Request) {
 				Username:       LoggedInUsername,
 				DisplayedPosts: displayedPosts,
 			}
-			// RenderTemplate(w, "./web/templates/home.html", data)
 			if err := jsonEncode(w, data); err != nil {
 				ErrorPage(w, 500)
 				return
@@ -59,7 +58,6 @@ func HomeHandler(w http.ResponseWriter, r *http.Request) {
 				Username:       LoggedInUsername,
 				DisplayedPosts: displayedPosts,
 			}
-			// RenderTemplate(w, "./web/templates/home.html", data)
 			if err := jsonEncode(w, data); err != nil {
 				ErrorPage(w, 500)
 				return
@@ -78,7 +76,6 @@ func HomeHandler(w http.ResponseWriter, r *http.Request) {
 				Username:       LoggedInUsername,
 				DisplayedPosts: displayedPosts,
 			}
-			// RenderTemplate(w, "./web/templates/home.html", data)
 			if err := jsonEncode(w, data); err != nil {
 				ErrorPage(w, 500)
 				return

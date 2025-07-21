@@ -6,8 +6,7 @@ import (
 	"strconv"
 )
 
-// TODO create a handler that link between the websocket chat messages and the database
-// param (message, senderID, recieverID)
+
 func LoadMessagesFromDatabase(w http.ResponseWriter, r *http.Request) {
 	var LoggedInUserID int
 
@@ -58,7 +57,6 @@ func LoadMessagesFromDatabase(w http.ResponseWriter, r *http.Request) {
 			RecieverUsername: reciever.Username,
 			Time:             message.CreationTime,
 		})
-		// fmt.Println(message.CreationTime)
 	}
 	if err := jsonEncode(w, data); err != nil {
 		ErrorPage(w, 500)

@@ -61,7 +61,6 @@ func jsonEncode(w http.ResponseWriter, data interface{}) error {
 	w.Header().Set("Content-Type", "application/json")
 	err := json.NewEncoder(w).Encode(data)
 	if err != nil {
-		// http.Error(w, "Invalid JSON", http.StatusBadRequest)
 		return err
 	}
 	return nil
@@ -85,7 +84,3 @@ func cookieAuth(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 }
-
-// func categoriesHandler(w http.ResponseWriter, r *http.Request) {
-
-// }

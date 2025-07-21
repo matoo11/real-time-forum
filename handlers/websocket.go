@@ -42,7 +42,6 @@ func WebsocketHandler(w http.ResponseWriter, r *http.Request) {
 	session, err := dbConn.GetSessionFromCookie(r)
 	if err != nil {
 		http.Error(w, http.StatusText(http.StatusUnauthorized), http.StatusUnauthorized)
-		// http.Redirect(w, r, "/", http.StatusFound)
 		return
 	} else {
 		LoggedInUserID = session.UserID
@@ -51,7 +50,6 @@ func WebsocketHandler(w http.ResponseWriter, r *http.Request) {
 			fmt.Println("super fuck error")
 			return
 		}
-		// LoggedInUsername = User.Username
 
 	}
 
@@ -78,7 +76,6 @@ func WebsocketHandler(w http.ResponseWriter, r *http.Request) {
 		session, err := dbConn.GetSessionFromCookie(r)
 		if err != nil {
 			http.Error(w, http.StatusText(http.StatusUnauthorized), http.StatusUnauthorized)
-			// http.Redirect(w, r, "/", http.StatusFound)
 			return
 		} else {
 			LoggedInUserID = session.UserID
@@ -191,7 +188,6 @@ func sendTypingNotification(owner int, ownerUsername string, sento int) {
 		Type: "typing",
 		Data: chat,
 	}
-	// add to the database function
 	sentoConn.WriteJSON(response)
 }
 func sendChatMessage(owner int, ownerUsername string, sento int, message string) {
@@ -232,7 +228,6 @@ func sendChatMessage(owner int, ownerUsername string, sento int, message string)
 		Type: "chat",
 		Data: chat,
 	}
-	//add to the database function
 	sentoConn.WriteJSON(response)
 
 }

@@ -2,12 +2,13 @@ package handlers
 
 import (
 	"fmt"
-	"forum/store/dbHandler"
 	"net"
 	re "regexp"
 	"strings"
 	"time"
 	"unicode"
+
+	"forum/store/dbHandler"
 )
 
 const (
@@ -39,8 +40,9 @@ const (
 // VerifyUserInfo - Verifies the provided user details, ensuring they meet validation criteria.
 func VerifyUserInfo(userInfo SignupRequest) error {
 	verifications := []func() error{
+
 		func() error { return VerifyUsername(userInfo.Username) },
-		func() error { return VerifyEmail(userInfo.Email) },
+		func() error { return VerifyEmail(strings.TrimSpace(userInfo.Email)) },
 		func() error { return VerifyPassword(userInfo.Password) },
 		func() error { return VerifyConfirmPassword(userInfo.ConfirmPassword, userInfo.Password) },
 		func() error { return VerifyName(userInfo.FirstName) },
@@ -117,6 +119,7 @@ func VerifyEmail(email string) error {
 }
 
 func VerifyPassword(password string) error {
+	password = strings.TrimSpace(password)
 	if len(password) < MinPasswordLength {
 		return fmt.Errorf("password must be at least %d characters long", MinPasswordLength)
 	}
@@ -129,6 +132,7 @@ func VerifyPassword(password string) error {
 }
 
 func VerifyConfirmPassword(confirmPassword, password string) error {
+	password = strings.TrimSpace(password)
 	if password != confirmPassword {
 		return fmt.Errorf("passwords do not match")
 	}
