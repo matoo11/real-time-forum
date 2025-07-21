@@ -17,7 +17,6 @@ export function initWebSocket() {
 
         if (msg.type === 'onlineUsers') {
             render.renderOnlineUsers(msg.data)
-            // console.log(msg.data)
         } else if (msg.type === 'chat') {
             const username = document.querySelector('#popupChatWindow h3').textContent
             const message = msg.data.message;
@@ -26,8 +25,6 @@ export function initWebSocket() {
             }
             const time = new Date(Date.now());
             const openedID = document.querySelector('#popupChatWindow h3').dataset.id
-            // console.log("opened: " + openedID)
-            // console.log(openedID === String(msg.data.senderID))
             if (openedID === String(msg.data.senderID)) {
                 console.log('worked')
                 chat.addMessage(username, message, time, 'sa');
@@ -54,7 +51,6 @@ export function initWebSocket() {
     ws.onclose = (e) => {
         console.log('Websocket disconnected')
         document.getElementsByClassName('sidebar-logo').innerText = 'Websocket disconnected'
-        // location.reload();
         render.errorPage('Undifined', 'Websocket disconnected')
     }
 
@@ -62,11 +58,7 @@ export function initWebSocket() {
         render.errorPage('undefined', 'Websocket error')
     }
 
-    // Usage
-    // setTimeout(() => {
-        // sendMessage('chat', 'Hello!');
-        // sendMessage('orders', { action: 'get_status' });
-    // }, 1000);
+  
 }
 
 export function sendTypingnotification(type, data) {

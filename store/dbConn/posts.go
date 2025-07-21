@@ -123,7 +123,6 @@ func DeletePost(post Post) error {
 }
 
 func CreatePostWithImage(post Post) error {
-	//! // FIXME: CreateImage Method
 	statement := `INSERT INTO Posts 
 		(
             Post_Text, 

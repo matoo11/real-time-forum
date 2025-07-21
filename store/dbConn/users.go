@@ -23,7 +23,6 @@ type User struct {
 	IsActive                  bool
 }
 
-//! // FIXME: Add Is_Active condition in all statements
 
 func CreateUser(user User) error {
 	hashedPassword, err := bcrypt.GenerateFromPassword([]byte(user.Password), bcrypt.DefaultCost)
@@ -98,11 +97,10 @@ func GetUserByID(userID int) (User, error) {
 }
 
 func UpdateUser(userID int) error {
-	user, err := GetUserByID(userID) // temp
+	user, err := GetUserByID(userID) 
 	if err != nil {
 		return fmt.Errorf("failed to get the user: %v", err)
 	}
-	//! // FIXME: retrieve all user data from the front end
 
 	statement := `UPDATE Users SET
 	User_Name = ?,

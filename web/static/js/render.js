@@ -3,7 +3,6 @@ import * as auth from './auth.js';
 import './chat.js';
 import * as ws from './websocket.js';
 
-// Data.getMessage();
 document.addEventListener('DOMContentLoaded', () => {
     renderPage();
 
@@ -26,7 +25,6 @@ export function renderPage() {
             errorPage(404, 'Page not found');
 
         } else if (result === true) {
-            // console.log('here')
             document.head.innerHTML = `
                 <meta charset="UTF-8">
             <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -34,7 +32,6 @@ export function renderPage() {
             <link href="https://maxcdn.bootstrapcdn.com/font-awesome/4.3.0/css/font-awesome.min.css" rel="stylesheet">
             <link rel="stylesheet" href="../static/css/home.css">
             `;
-            // ws.WebSocket();
             ws.initWebSocket();
             await renderHome();
 
@@ -75,7 +72,6 @@ export async function renderOnlineUsers(onlineUsers) {
 
         const messages = await Data.getChatMessages(String(user.userID));
         const lastMessageTime = messages.length > 0 ? new Date(messages[messages.length - 1].time) : new Date(0);
-        console.log(lastMessageTime);
         if (isOnline) {
             onlineList.push({
                 html: userHTML,
@@ -91,7 +87,6 @@ export async function renderOnlineUsers(onlineUsers) {
         }
     }
 
-    // Sort online users by last message time (most recent first), then alphabetically
     onlineList.sort((a, b) => {
         if (a.lastMessageTime.getTime() !== b.lastMessageTime.getTime()) {
             return b.lastMessageTime.getTime() - a.lastMessageTime.getTime();
@@ -99,7 +94,6 @@ export async function renderOnlineUsers(onlineUsers) {
         return a.username.localeCompare(b.username);
     });
 
-    // Sort offline users by last message time (most recent first), then alphabetically
     offlineList.sort((a, b) => {
         if (a.lastMessageTime.getTime() !== b.lastMessageTime.getTime()) {
             return b.lastMessageTime.getTime() - a.lastMessageTime.getTime();
@@ -154,7 +148,6 @@ export async function renderHome() {
         return span.outerHTML;
     };
     document.querySelector('.header').dataset.id = data.userID
-    console.log(data)
     let postlist = document.getElementById("posts-list");
     postlist.innerHTML = `
             <form method="post" class="post-form" id="createPost">
@@ -176,8 +169,6 @@ export async function renderHome() {
             </form>`;
     for (let i = 0; i < data.displayedPosts?.length; i++) {
         let d = data.displayedPosts[i];
-        // console.log(data.displayedPosts)
-
         let catigories = ``;
         for (let j = 0; j < d.categories?.length; j++) {
             catigories += `
@@ -211,7 +202,6 @@ export async function renderHome() {
         }
 
         let comments = ``;
-        // console.log(d.comments)
         for (let j = 0; j < d.comments?.length; j++) {
             let comment = d.comments[j];
             let cisLiked = ``;
@@ -241,7 +231,8 @@ export async function renderHome() {
             }
 
             comments += `
-            <div class="post-comment">
+            <div class="post-comment">        for (let j = 0; j < d.comments?.length; j++) {
+
                 <img src="../static/images/no-profile-picture-icon.webp" alt="" class="profile-photo-sm">
                 <p><b>${Text(comment.commenterUsername)}: </b> ${Text(comment.commentText)} <br>
                     <span class="text-muted">${new Date(comment.commentTime).toLocaleDateString('en-US', { timeZone: 'Africa/Accra', year: 'numeric', month: 'long', day: 'numeric', hour: 'numeric', minute: '2-digit', hour12: true }).replace(', ', ' at ')}</span>
@@ -266,7 +257,6 @@ export async function renderHome() {
                 </div>
             </div>`
             if (j === d.comments.length - 1) {
-                // console.log('here')
                 comments += `
                 <div class="post-comment">
                 <form method="POST" id="createComment-${d.postID}">
@@ -339,7 +329,6 @@ export async function renderHome() {
 
 
     }
-    console.log('home')
 }
 
 export async function updateComments(postID) {

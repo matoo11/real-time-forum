@@ -1,19 +1,15 @@
 import * as data from './data.js'
 import * as render from './render.js'
 import * as chat from './chat.js'
-// console.log(data.postInformationByID())
 
 document.addEventListener('DOMContentLoaded', () => {
     document.addEventListener('submit', async (e) => {
-        // e.preventDefault();
 
         if (e.target.id === 'createPost') {
             const formData = new FormData(e.target);
             const postText = formData.get('post');
             const categories = formData.getAll('category');
-            // console.log(postText);
             await data.createPost(postText, categories);
-            // render.renderHome();
             return;
         }
 
@@ -23,7 +19,6 @@ document.addEventListener('DOMContentLoaded', () => {
             const postID = formData.get('postID');
             const commentText = formData.get('commentText');
             await data.createComment(postID, commentText);
-            // await render.renderHome();
             await render.updateComments(postID);
             console.log('comments')
             return;
@@ -35,7 +30,6 @@ document.addEventListener('DOMContentLoaded', () => {
             const postID = formData.get('postID')
             const action = e.target.id;
             await data.postLikes(action, postID)
-            // await render.renderHome();
             await render.updatePostLikes()
             return;
         }
@@ -46,7 +40,6 @@ document.addEventListener('DOMContentLoaded', () => {
             const postID = formData.get('postID')
             const action = e.target.id;
             await data.postLikes(action, postID)
-            // await render.renderHome();
             await render.updatePostLikes()
             return;
         }
@@ -58,7 +51,6 @@ document.addEventListener('DOMContentLoaded', () => {
             const postID = formData.get('postID')
             const action = e.target.id;
             await data.commentLikes(action, postID, commentID);
-            // await render.renderHome();
             await render.updateComments(postID);
             return;
         }
@@ -84,9 +76,7 @@ document.addEventListener('DOMContentLoaded', () => {
         } else if (e.target.id === 'signinb') {
             location.reload();
         } else if (e.target.id.startsWith("user-")) {
-            // console.log('clicked')
             chat.openChat(e.target.id, isOpen)
-            // isOpen = !isOpen
         } else {
             chat.closeChat(e.target)
             isOpen = false;

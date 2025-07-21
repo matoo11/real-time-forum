@@ -31,7 +31,6 @@ export async function login(username, password) {
         hrar.innerHTML = `${feedBack.Feedback}`
 
 
-        console.log(feedBack)
     }
 
     render.renderPage();
@@ -71,7 +70,6 @@ export async function signup(username, email, firstName, lastName, password, con
         keepalive: true,
         body: JSON.stringify(signupData),
     });
-    // console.log(await res.text())
     const hrar = document.getElementById('signupFeedback');
     if (!res.ok) {
         const feedBack = await res.json();
@@ -79,7 +77,6 @@ export async function signup(username, email, firstName, lastName, password, con
         hrar.innerHTML = `${feedBack.Feedback}`
 
 
-        console.log(feedBack)
     } else {
         const hrar2 = document.getElementById('signupFeedbackSuccess');
         hrar.style.display = 'none';
@@ -90,5 +87,5 @@ export async function signup(username, email, firstName, lastName, password, con
         }, 1000);
     }
 
-    // render.renderPage();
+    
 }

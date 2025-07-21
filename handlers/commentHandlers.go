@@ -1,12 +1,12 @@
 package handlers
 
 import (
-	"fmt"
-	"forum/store/dbConn"
 	"log"
 	"net/http"
 	"strconv"
 	"strings"
+
+	"forum/store/dbConn"
 )
 
 func CreateCommentHandler(w http.ResponseWriter, r *http.Request) {
@@ -17,7 +17,6 @@ func CreateCommentHandler(w http.ResponseWriter, r *http.Request) {
 		LoggedInUserID = 0
 		return
 	} else {
-
 		LoggedInUserID = session.UserID
 	}
 
@@ -30,7 +29,7 @@ func CreateCommentHandler(w http.ResponseWriter, r *http.Request) {
 		ErrorPage(w, http.StatusBadRequest)
 		return
 	}
-	fmt.Println("comments here")
+
 	commentText := data.CommentText
 	postID := data.PostID
 	val := len(strings.TrimSpace(commentText)) == 0
@@ -77,7 +76,6 @@ func CommentLikeDislikeHandler(w http.ResponseWriter, r *http.Request, actionTyp
 		http.Redirect(w, r, "/", http.StatusFound)
 		return
 	} else {
-
 		LoggedInUserID = session.UserID
 	}
 
@@ -128,7 +126,6 @@ func CommentLikeDislikeHandler(w http.ResponseWriter, r *http.Request, actionTyp
 		ErrorPage(w, http.StatusBadRequest)
 		return
 	}
-
 }
 
 func CommentLikeHandler(w http.ResponseWriter, r *http.Request) {

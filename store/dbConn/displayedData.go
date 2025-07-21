@@ -151,9 +151,7 @@ func IsLikedPost(userId int, post DisplayedPost) (DisplayedPost, error) {
 
 	if err != nil {
 		isLiked = nil
-		// fmt.Println("here")
 	}
-	// fmt.Println("hello")
 	if isLiked == nil {
 		post.IsLiked = false
 		post.IsDisLiked = false

@@ -7,15 +7,12 @@ export async function authCookie() {
     });
 
     const data = await res.json();
-    // console.log(data.cookie)
     
     if (data.cookie === true) {
-        // console.log("true")
         return true;
         
     } else {
 
-        // console.log("false")
         return false;
     }
 }

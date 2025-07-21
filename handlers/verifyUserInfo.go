@@ -24,7 +24,6 @@ const (
 	// password constants
 	MinPasswordLength = 8
 	MaxPasswordLength = 128
-
 	// name constants
 	MinNameLength = 2
 	MaxNameLength = 50
@@ -40,7 +39,6 @@ const (
 // VerifyUserInfo - Verifies the provided user details, ensuring they meet validation criteria.
 func VerifyUserInfo(userInfo SignupRequest) error {
 	verifications := []func() error{
-
 		func() error { return VerifyUsername(userInfo.Username) },
 		func() error { return VerifyEmail(strings.TrimSpace(userInfo.Email)) },
 		func() error { return VerifyPassword(userInfo.Password) },
@@ -119,7 +117,13 @@ func VerifyEmail(email string) error {
 }
 
 func VerifyPassword(password string) error {
+
 	password = strings.TrimSpace(password)
+	state:=checkspace(password)
+	if state{
+		return fmt.Errorf("invalid password format: password")
+	}
+	
 	if len(password) < MinPasswordLength {
 		return fmt.Errorf("password must be at least %d characters long", MinPasswordLength)
 	}
@@ -133,6 +137,12 @@ func VerifyPassword(password string) error {
 
 func VerifyConfirmPassword(confirmPassword, password string) error {
 	password = strings.TrimSpace(password)
+	password = strings.TrimSpace(password)
+	state:=checkspace(password)
+	if state{
+		return fmt.Errorf("invalid password format: password")
+	}
+
 	if password != confirmPassword {
 		return fmt.Errorf("passwords do not match")
 	}
@@ -253,4 +263,14 @@ func IsEmailExists(email string) (bool, error) {
 		return false, fmt.Errorf("error checking email: %v", err)
 	}
 	return exists, nil
+}
+
+func checkspace(str string) bool {
+	arr := []rune(str)
+	for i := 0; i < len(arr); i++ {
+		if arr[i] == ' ' || arr[i] == '\n' {
+			return true
+		}
+	}
+	return false
 }

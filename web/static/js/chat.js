@@ -8,21 +8,17 @@ const BATCH_SIZE = 10;
 
 
 export async function openChat(id, isOpen = false) {
-    // console.log('clicked2')
     const popupChatTrigger = document.getElementById(id);
     const popupChatWindow = document.getElementById('popupChatWindow');
     const popupMessageInput = document.getElementById('popupMessageInput');
     clearMessages()
-    // console.log(isOpen)
     isOpen = !isOpen;
-    // console.log(isOpen)
     if (isOpen) {
 
         // Get JD
         const avatarDiv = popupChatTrigger.querySelector('.user-avatar');
         const avatar = avatarDiv.childNodes[0].nodeValue.trim();
 
-        // Get username (remove avatar then read)
         const clone = popupChatTrigger.cloneNode(true);
         clone.querySelector('.user-avatar')?.remove();
         const username = clone.textContent.trim();
@@ -30,14 +26,12 @@ export async function openChat(id, isOpen = false) {
         document.querySelector('#popupChatWindow h3').dataset.id = id.replace('user-', '');
 
         if (id.replace('user-', '') === document.querySelector('header').dataset.id) {
-            console.log('worked')
             popupChatTrigger.classList.remove('popup-active');
             popupChatWindow.classList.remove('popup-active');
             notification.showNotification("System", "you cannot message yourself", "SY")
             return
         }
 
-        // addMessage('System', 'Chat is ready!', 'Just now', 'sa');
 
         popupChatTrigger.classList.add('popup-active');
         popupChatWindow.classList.add('popup-active');
@@ -75,21 +69,17 @@ export function closeChat(id) {
 }
 
 document.addEventListener('DOMContentLoaded', function () {
-    // const popupChatTrigger = document.getElementById('popupChatTrigger');
     const popupChatWindow = document.getElementById('popupChatWindow');
     const popupChatHeader = document.getElementById('popupChatHeader');
     const popupChatMessages = document.getElementById('popupChatMessages');
     const popupMessageInput = document.getElementById('popupMessageInput');
     const popupSendBtn = document.getElementById('popupSendBtn');
 
-    // let isOpen = false;
     let isDragging = false;
     let dragOffset = { x: 0, y: 0 };
 
-    // Clear initial static content
     popupChatMessages.innerHTML = '';
 
-    // Make chat draggable
     popupChatHeader.addEventListener('mousedown', function (e) {
         isDragging = true;
         popupChatWindow.classList.add('popup-dragging');
@@ -133,25 +123,20 @@ document.addEventListener('DOMContentLoaded', function () {
 
         if (e.key === 'Enter') {
             throttleChatMessages()
-            // sendMessage();
         } else {
             throttleTyping();
-            // sendTypingNotification()
 
         }
     });
 
-    // ChatWidget.addMessage('System', 'Chat is ready!', 'Just now', '🤖');
 });
 
-// Add message function - use this to add messages dynamically
 export function addMessage(username, content, timestamp, avatar = null, toID) {
     if (content.length >= 100) {
         return;
     }
     const chatDiv = document.getElementById('popupChatWindow');
     if (!chatDiv.classList.contains('popup-active')) {
-        console.log('here')
         notification.showNotification(username, content, "av");
         return;
     }
@@ -159,13 +144,10 @@ export function addMessage(username, content, timestamp, avatar = null, toID) {
     const popupChatMessages = document.getElementById('popupChatMessages');
     messageDiv.className = 'popup-message-item';
 
-    // Use initials if no avatar provided
     const displayAvatar = avatar || username.charAt(0).toUpperCase();
 
-    // Format timestamp if it's a Date object
     let displayTime = timestamp;
     if (timestamp instanceof Date) {
-        console.log('here')
         displayTime = timestamp.toLocaleDateString('en-US', {
             year: 'numeric',
             month: 'long',
@@ -194,7 +176,6 @@ export function addMessage(username, content, timestamp, avatar = null, toID) {
 
     popupChatMessages.appendChild(messageDiv);
     scrollToBottom();
-    // console.log('arrived')
     return messageDiv;
 }
 
@@ -220,10 +201,8 @@ function loadNextBatch() {
         const msg = batch[i];
         const msgDiv = document.createElement('div');
         msgDiv.className = 'popup-message-item';
-        // console.log(msg)
         const displayAvatar = msg.senderUsername.charAt(0).toUpperCase();
         const displayTimee = new Date(msg.time);
-        // console.log(new Date(displayTime))
         const displayTime = displayTimee.toLocaleDateString('en-US', {
             timeZone: 'Africa/Accra',
             year: 'numeric',
@@ -261,9 +240,7 @@ function loadNextBatch() {
 }
 
 function callLoad() {
-    // console.log('fucking2')
     const box = document.getElementById('popupChatMessages');
-    // console.log(box.scrollTop)
     if ((box.scrollTop <= 1) && messageIndex > 0) {
         throttledScrollLoader()
     }
@@ -274,7 +251,8 @@ const throttledScrollLoader = throttle(() => {
 }, 1000);
 
 const throttleChatMessages = throttle(() => {
-    sendMessage();
+    sendMessage();        
+
 }, 500);
 
 const throttleTyping = throttle(() => {
@@ -292,7 +270,6 @@ function sendMessage() {
     const message = popupMessageInput.value.trim();
     const username = document.getElementById('username').textContent;
     if (message) {
-        console.log('here')
         addMessage(username, message, new Date(Date.now()), 'sa');
         const data = {
             message: message,
@@ -316,7 +293,6 @@ export function throttle(fn, delay) {
 
 
 function sendTypingNotification() {
-    console.log('test1');
 
     const popupMessageInput = document.getElementById('popupMessageInput');
     const username = document.getElementById('username').textContent;
@@ -333,7 +309,6 @@ function sendTypingNotification() {
 let typingCount = 0;
 
 export function showTypingNotification() {
-    console.log('typing');
     const jaffar = document.getElementById('typing');
     
     

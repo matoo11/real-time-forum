@@ -4,7 +4,6 @@ export async function getMessage() {
     try {
         const res = await fetch(`/test`);
         const data = await res.json();
-        // console.log(data)
         document.getElementById('test').innerText = `${data.text}`;
     } catch (err) {
         console.error('Error:', err);
@@ -80,9 +79,7 @@ export async function postLikes(action, postID) {
     const data = {
         postID: postID
     }
-    // console.log(action)
     if (action.startsWith('post_like-')) {
-        // console.log('hghghg')
         const res = await fetch('/api/post_like', {
             method: 'POST',
             headers: {
@@ -118,8 +115,6 @@ export async function commentLikes(action, postID, commentID) {
         commentID: commentID
     }
     if (action.startsWith('comment_like-')) {
-        // console.log(action)
-        // console.log('hghghg')
         const res = await fetch('/api/comment_like', {
             method: 'POST',
             headers: {
@@ -157,7 +152,6 @@ export async function homeData() {
         return;
     }
     const data = await res.json();
-    // console.log(data)
     return data;
 
 }
@@ -179,6 +173,5 @@ export async function getChatMessages(toID) {
         return;
     }
     const data = await res.json();
-    // console.log(data)
     return data;
 }
