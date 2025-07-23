@@ -63,8 +63,8 @@ func WebsocketHandler(w http.ResponseWriter, r *http.Request) {
 	clients.Store(LoggedInUserID, conn)
 	log.Println("Client connected")
 
+	updateOnlineUsers()
 	for {
-		updateOnlineUsers()
 		var msg Response
 		err := conn.ReadJSON(&msg)
 		if err != nil {
@@ -72,7 +72,7 @@ func WebsocketHandler(w http.ResponseWriter, r *http.Request) {
 			break
 		}
 
-		updateOnlineUsers()
+		
 		session, err := dbConn.GetSessionFromCookie(r)
 		if err != nil {
 			http.Error(w, http.StatusText(http.StatusUnauthorized), http.StatusUnauthorized)
