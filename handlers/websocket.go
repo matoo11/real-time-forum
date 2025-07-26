@@ -76,13 +76,13 @@ func WebsocketHandler(w http.ResponseWriter, r *http.Request) {
 		session, err := dbConn.GetSessionFromCookie(r)
 		if err != nil {
 			http.Error(w, http.StatusText(http.StatusUnauthorized), http.StatusUnauthorized)
-			return
+			break
 		} else {
 			LoggedInUserID = session.UserID
 			User, err := dbConn.GetUserByID(LoggedInUserID)
 			if err != nil {
 				fmt.Println("super fuck error")
-				return
+				break
 			}
 			LoggedInUsername = User.Username
 
@@ -98,7 +98,7 @@ func WebsocketHandler(w http.ResponseWriter, r *http.Request) {
 					sento, err := strconv.Atoi(sentom)
 					if err != nil {
 						fmt.Println("sendchat error")
-						return
+						break
 					}
 					if len(message) >= 100 {
 						chat := ChatData{
@@ -136,7 +136,7 @@ func WebsocketHandler(w http.ResponseWriter, r *http.Request) {
 					sento, err := strconv.Atoi(sentom)
 					if err != nil {
 						fmt.Println("sendchat error")
-						return
+						break
 					}
 
 					sendTypingNotification(LoggedInUserID, LoggedInUsername, sento)
@@ -151,6 +151,7 @@ func WebsocketHandler(w http.ResponseWriter, r *http.Request) {
 	}
 
 	log.Println("Client disconnected")
+	conn.Close()
 	clients.Delete(LoggedInUserID)
 	updateOnlineUsers()
 
