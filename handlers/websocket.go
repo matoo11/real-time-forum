@@ -27,6 +27,11 @@ type ChatData struct {
 	Time             time.Time `json:"time"`
 }
 
+type SafeConn struct {
+	Conn *websocket.Conn
+	Mu   sync.Mutex
+}
+
 var upgrader = websocket.Upgrader{
 	CheckOrigin: func(r *http.Request) bool {
 		return true
@@ -58,10 +63,34 @@ func WebsocketHandler(w http.ResponseWriter, r *http.Request) {
 		log.Printf("Failed to upgrade: %v", err)
 		return
 	}
-	defer conn.Close()
+	defer func() {
+		if sconn := GetClientConn(LoggedInUserID); sconn != nil {
+			sconn.Mu.Lock()
+			sconn.Conn.Close()
+			sconn.Mu.Unlock()
+		}
+	}()
 
-	clients.Store(LoggedInUserID, conn)
+	check := GetClientConn(LoggedInUserID)
+	if check != nil {
+		check.Mu.Lock()
+		check.Conn.WriteJSON(Response{
+			Type: "forceDisconnect",
+			Data: "Another session has been opened. This one will be closed.",
+		})
+		check.Conn.Close()
+		time.Sleep(100 * time.Millisecond)
+		check.Mu.Unlock()
+	}
+	// fmt.Println(conn)
+	clients.Store(LoggedInUserID, &SafeConn{Conn: conn})
 	log.Println("Client connected")
+	count := 0
+	clients.Range(func(_, _ any) bool {
+		count++
+		return true
+	})
+	fmt.Println("connected clients: ", count)
 
 	updateOnlineUsers()
 	for {
@@ -72,7 +101,6 @@ func WebsocketHandler(w http.ResponseWriter, r *http.Request) {
 			break
 		}
 
-		
 		session, err := dbConn.GetSessionFromCookie(r)
 		if err != nil {
 			http.Error(w, http.StatusText(http.StatusUnauthorized), http.StatusUnauthorized)
@@ -108,7 +136,12 @@ func WebsocketHandler(w http.ResponseWriter, r *http.Request) {
 							Type: "chat",
 							Data: chat,
 						}
-						conn.WriteJSON(response)
+						if sconn := GetClientConn(LoggedInUserID); sconn != nil {
+							sconn.Mu.Lock()
+							sconn.Conn.WriteJSON(response)
+							sconn.Mu.Unlock()
+						}
+
 					} else if len(strings.TrimSpace(message)) == 0 || len(message) == 0 {
 						chat := ChatData{
 							Message: "Enter a valid message",
@@ -117,7 +150,12 @@ func WebsocketHandler(w http.ResponseWriter, r *http.Request) {
 							Type: "chat",
 							Data: chat,
 						}
-						conn.WriteJSON(response)
+						if sconn := GetClientConn(LoggedInUserID); sconn != nil {
+							sconn.Mu.Lock()
+							sconn.Conn.WriteJSON(response)
+							sconn.Mu.Unlock()
+						}
+
 					} else {
 						sendChatMessage(LoggedInUserID, LoggedInUsername, sento, message)
 
@@ -176,7 +214,9 @@ func sendTypingNotification(owner int, ownerUsername string, sento int) {
 			Type: "chat",
 			Data: chat,
 		}
-		conn.WriteJSON(response)
+		conn.Mu.Lock()
+		conn.Conn.WriteJSON(response)
+		conn.Mu.Unlock()
 		return
 	}
 	chat := ChatData{
@@ -189,7 +229,10 @@ func sendTypingNotification(owner int, ownerUsername string, sento int) {
 		Type: "typing",
 		Data: chat,
 	}
-	sentoConn.WriteJSON(response)
+	sentoConn.Mu.Lock()
+	sentoConn.Conn.WriteJSON(response)
+	sentoConn.Mu.Unlock()
+
 }
 func sendChatMessage(owner int, ownerUsername string, sento int, message string) {
 
@@ -209,7 +252,10 @@ func sendChatMessage(owner int, ownerUsername string, sento int, message string)
 			Type: "chat",
 			Data: chat,
 		}
-		conn.WriteJSON(response)
+		conn.Mu.Lock()
+		conn.Conn.WriteJSON(response)
+		conn.Mu.Unlock()
+
 		return
 	}
 	chat := ChatData{
@@ -229,7 +275,9 @@ func sendChatMessage(owner int, ownerUsername string, sento int, message string)
 		Type: "chat",
 		Data: chat,
 	}
-	sentoConn.WriteJSON(response)
+	sentoConn.Mu.Lock()
+	sentoConn.Conn.WriteJSON(response)
+	sentoConn.Mu.Unlock()
 
 }
 
@@ -251,23 +299,24 @@ func updateOnlineUsers() {
 
 func BroadCast(response interface{}) {
 	clients.Range(func(key, value interface{}) bool {
-		conn, ok := value.(*websocket.Conn)
-
+		sconn, ok := value.(*SafeConn)
 		if ok {
-			conn.WriteJSON(response)
+			sconn.Mu.Lock()
+			sconn.Conn.WriteJSON(response)
+			sconn.Mu.Unlock()
 		}
 		return true
 	})
 }
 
-func GetClientConn(id int) *websocket.Conn {
+func GetClientConn(id int) *SafeConn {
 	value, ok := clients.Load(id)
 	if !ok {
 		return nil
 	}
-	conn, ok := value.(*websocket.Conn)
+	sconn, ok := value.(*SafeConn)
 	if !ok {
 		return nil
 	}
-	return conn
+	return sconn
 }

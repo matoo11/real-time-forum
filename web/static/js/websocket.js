@@ -3,6 +3,7 @@ import * as chat from './chat.js';
 import * as notification from './notification.js';
 
 let ws;
+let forceDisconnect = false;
 
 export function initWebSocket() {
     console.log('fuck')
@@ -43,12 +44,20 @@ export function initWebSocket() {
                 console.log('worked')
                 chat.showTypingNotification();
             }
+        } else if(msg.type === 'forceDisconnect') {
+            console.log(msg.data);
+            forceDisconnect = true;
+            render.errorPage('Undifined', msg.data);
+
         } else {
             console.log('else')
         }
     };
 
     ws.onclose = (e) => {
+        if (forceDisconnect) {
+            return;
+        }
         console.log('Websocket disconnected')
         document.getElementsByClassName('sidebar-logo').innerText = 'Websocket disconnected'
         render.errorPage('Undifined', 'Websocket disconnected')
