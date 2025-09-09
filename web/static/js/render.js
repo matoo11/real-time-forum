@@ -231,7 +231,7 @@ export async function renderHome() {
             }
 
             comments += `
-            <div class="post-comment">        for (let j = 0; j < d.comments?.length; j++) {
+            <div class="post-comment">
 
                 <img src="../static/images/no-profile-picture-icon.webp" alt="" class="profile-photo-sm">
                 <p><b>${Text(comment.commenterUsername)}: </b> ${Text(comment.commentText)} <br>
@@ -388,4 +388,129 @@ export async function updateComments(postID) {
 
     const container = document.getElementById(`comments-${postID}`);
     if (container) container.innerHTML = comments;
+}
+
+export async function updatePosts() {
+    const data = await Data.homeData();
+
+    const Text = (text) => {
+        const span = document.createElement("span");
+        span.textContent = text;
+        return span.outerHTML;
+    };
+
+    let postlist = document.getElementById("posts-list");
+    if (!postlist) return;
+
+    // Reset the container
+    postlist.innerHTML = `
+        <form method="post" class="post-form" id="createPost">
+            <textarea id="postt" name="post" placeholder="Enter a message" required class="post-input"></textarea>
+            <div class="category-container">
+                <div class="category-label">Choose your categories:</div>
+                <div class="checkbox-container">
+                    <input type="checkbox" id="general" name="category" value="General">
+                    <label for="general">General</label>
+
+                    <input type="checkbox" id="sport" name="category" value="Sport">
+                    <label for="sport">Sport</label>
+
+                    <input type="checkbox" id="gaming" name="category" value="Gaming">
+                    <label for="gaming">Gaming</label>
+                </div>
+            </div>
+            <button type="submit" class="post-submit">Post</button>
+        </form>`;
+
+    for (let i = 0; i < data.displayedPosts?.length; i++) {
+        let d = data.displayedPosts[i];
+
+        // categories
+        let categories = d.categories?.map(cat => `<span class="category-tag">${cat}</span>`).join('') || ``;
+
+        // post reactions
+        let isLiked = d.isLiked
+            ? `<button type="submit" class="btn text-green"><i class="fa fa-thumbs-up"></i> ${d.numberOfLikes}</button>`
+            : `<button type="submit" class="btn text-gray"><i class="fa fa-thumbs-up"></i> ${d.numberOfLikes}</button>`;
+
+        let isDisLiked = d.isDisLiked
+            ? `<button type="submit" class="btn text-red"><i class="fa fa-thumbs-down"></i> ${d.numberOfDislikes}</button>`
+            : `<button type="submit" class="btn text-gray"><i class="fa fa-thumbs-down"></i> ${d.numberOfDislikes}</button>`;
+
+        // comments
+        let comments = ``;
+        for (let j = 0; j < d.comments?.length; j++) {
+            let comment = d.comments[j];
+
+            let cisLiked = comment.isLiked
+                ? `<button type="submit" class="btn text-green"><i class="fa fa-thumbs-up"></i> ${comment.numberOfLikes}</button>`
+                : `<button type="submit" class="btn text-gray"><i class="fa fa-thumbs-up"></i> ${comment.numberOfLikes}</button>`;
+
+            let cisDisLiked = comment.isDisLiked
+                ? `<button type="submit" class="btn text-red"><i class="fa fa-thumbs-down"></i> ${comment.numberOfDislikes}</button>`
+                : `<button type="submit" class="btn text-gray"><i class="fa fa-thumbs-down"></i> ${comment.numberOfDislikes}</button>`;
+
+            comments += `
+            <div class="post-comment">
+                <img src="../static/images/no-profile-picture-icon.webp" alt="" class="profile-photo-sm">
+                <p><b>${Text(comment.commenterUsername)}: </b> ${Text(comment.commentText)} <br>
+                    <span class="text-muted">${new Date(comment.commentTime).toLocaleDateString('en-US', { timeZone: 'Africa/Accra', year: 'numeric', month: 'long', day: 'numeric', hour: 'numeric', minute: '2-digit', hour12: true }).replace(', ', ' at ')}</span>
+                </p>
+                <div class="comment-reaction">
+                    <form id="comment_like-${comment.commentID}" method="POST" class="reaction-form">
+                        <input type="hidden" name="postID" value="${d.postID}">
+                        <input type="hidden" name="commentID" value="${comment.commentID}">
+                        ${cisLiked}
+                    </form>
+                    <form id="comment_dislike-${comment.commentID}" method="POST" class="reaction-form">
+                        <input type="hidden" name="postID" value="${d.postID}">
+                        <input type="hidden" name="commentID" value="${comment.commentID}">
+                        ${cisDisLiked}
+                    </form>
+                </div>
+            </div>`;
+        }
+
+        // always include new comment form at the end
+        comments += `
+        <div class="post-comment">
+            <form method="POST" id="createComment-${d.postID}">
+                <img src="../static/images/no-profile-picture-icon.webp" alt="" class="profile-photo-sm">
+                <input type="text" class="form-control" name="commentText" placeholder="Post a comment" required>
+                <input type="hidden" name="postID" value="${d.postID}">
+                <button type="submit" class="custom-btn custom-btn-primary">Comment</button>
+            </form>
+        </div>`;
+
+        // final render for one post
+        postlist.innerHTML += `
+        <div class="post-content">
+            <div class="post-container">
+                <img src="../static/images/no-profile-picture-icon.webp" alt="user" class="profile-photo-md pull-left">
+                <div class="post-detail">
+                    <div class="user-info">
+                        <h3><b>${Text(d.posterUsername)}</b></h3>
+                        <p class="text-muted">Posted on ${new Date(d.postTime).toLocaleDateString('en-US', { timeZone: 'Africa/Accra', year: 'numeric', month: 'long', day: 'numeric', hour: 'numeric', minute: '2-digit', hour12: true }).replace(', ', ' at ')}</p>
+                    </div>
+                    <div class="post-text"><p>${Text(d.postText)}</p></div>
+                    <div class="category-tags">${categories}</div>
+                    <div class="reaction">
+                        <form id="post_like-${d.postID}" method="POST" class="reaction-form">
+                            <input type="hidden" name="postID" value="${d.postID}">
+                            ${isLiked}
+                        </form>
+                        <form id="post_dislike-${d.postID}" method="POST" class="reaction-form">
+                            <input type="hidden" name="postID" value="${d.postID}">
+                            ${isDisLiked}
+                        </form>
+                    </div>
+                    <div class="line-divider"></div>
+                    <button class="post-submit toggle-comments-btn" data-post-id="${d.postID}">Show Comments</button>
+                    <div id="comments-${d.postID}" class="comments-container" style="display: none;">
+                        ${comments}
+                    </div>
+                </div>
+            </div>
+        </div>`;
+    }
 }

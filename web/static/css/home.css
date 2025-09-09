@@ -644,6 +644,8 @@ body {
     flex: 1;
     color: #e1e1e1;
     font-size: 0.95rem;
+    overflow-wrap: break-word;
+    word-break: break-all;
 }
 
 .form-control {

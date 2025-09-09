@@ -32,6 +32,10 @@ func CreateCommentHandler(w http.ResponseWriter, r *http.Request) {
 
 	commentText := data.CommentText
 	postID := data.PostID
+	if len(commentText)  >= 300 {
+		http.Error(w, "The comment length exceeded 300 characters", http.StatusBadRequest)
+		return
+	}
 	val := len(strings.TrimSpace(commentText)) == 0
 	if val {
 		http.Error(w, http.StatusText(http.StatusBadRequest), http.StatusBadRequest)

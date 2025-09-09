@@ -42,6 +42,10 @@ func CreatePostHandler(w http.ResponseWriter, r *http.Request) {
 		"Sport":   true,
 		"Gaming":  true,
 	}
+	if len(message) >= 600 {
+		http.Error(w, "The post length exceeded 600 characters", http.StatusBadRequest)
+		return
+	}
 	val := len(strings.TrimSpace(message)) == 0
 	if val {
 		http.Error(w, http.StatusText(http.StatusBadRequest), http.StatusBadRequest)

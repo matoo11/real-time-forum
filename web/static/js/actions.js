@@ -6,10 +6,12 @@ document.addEventListener('DOMContentLoaded', () => {
     document.addEventListener('submit', async (e) => {
 
         if (e.target.id === 'createPost') {
+            e.preventDefault();
             const formData = new FormData(e.target);
             const postText = formData.get('post');
             const categories = formData.getAll('category');
             await data.createPost(postText, categories);
+            render.updatePosts()
             return;
         }
 
